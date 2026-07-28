@@ -1,0 +1,3515 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Admin — NovoDesk</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+      table.dataTable{font-size:0.85rem;}
+      .dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_filter,
+      .dataTables_wrapper .dataTables_info, .dataTables_wrapper .dataTables_paginate{
+        padding:0.6rem 1rem;font-size:0.8rem;color:var(--muted);
+      }
+      .dataTables_wrapper .dataTables_paginate .paginate_button{
+        padding:0.25rem 0.6rem;margin-left:2px;border-radius:6px;
+      }
+      .dataTables_wrapper .dataTables_paginate .paginate_button.current{
+        background:var(--primary)!important;color:#fff!important;border:none!important;
+      }
+    </style>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap");
+      :root {
+        --primary: #2563eb;
+        --primary-dark: #1d4ed8;
+        --danger: #ef4444;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --bg: #f0f4ff;
+        --card: #ffffff;
+        --sidebar: #0f172a;
+        --text: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --radius: 12px;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Space Grotesk", sans-serif;
+        background: var(--bg);
+        display: flex;
+        min-height: 100vh;
+      }
+      .sidebar {
+        width: 240px;
+        background: var(--sidebar);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        height: 100vh;
+        z-index: 100;
+      }
+      .sidebar-logo {
+        padding: 1.5rem 1.25rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .sidebar-logo h2 {
+        font-size: 1.2rem;
+        font-weight: 700;
+      }
+      .sidebar-logo span {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.5);
+      }
+      .sidebar-nav {
+        flex: 1;
+        padding: 1rem 0;
+        overflow-y: auto;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1.25rem;
+        color: rgba(255, 255, 255, 0.7);
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 0.9rem;
+        font-weight: 500;
+        border-left: 3px solid transparent;
+      }
+      .nav-item:hover {
+        color: white;
+        background: rgba(255, 255, 255, 0.05);
+      }
+      .nav-item.active {
+        color: white;
+        background: rgba(37, 99, 235, 0.3);
+        border-left-color: var(--primary);
+      }
+      .nav-item svg {
+        width: 18px;
+        height: 18px;
+        fill: currentColor;
+        flex-shrink: 0;
+      }
+      .sidebar-user {
+        padding: 1rem 1.25rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.875rem;
+      }
+      .user-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .user-name {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: white;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .user-role {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.5);
+      }
+      .main {
+        margin-left: 240px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+      .topbar {
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+        padding: 1rem 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+      }
+      .topbar h1 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .notif-btn {
+        position: relative;
+        background: none;
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+        padding: 0.5rem;
+        cursor: pointer;
+        color: var(--muted);
+      }
+      .notif-btn svg {
+        width: 20px;
+        height: 20px;
+        fill: currentColor;
+        display: block;
+      }
+      .notif-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        background: var(--danger);
+        color: white;
+        font-size: 0.65rem;
+        font-weight: 700;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .content {
+        padding: 2rem;
+        flex: 1;
+      }
+      .page {
+        display: none;
+      }
+      .page.active {
+        display: block;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+      }
+      .stat-card {
+        background: var(--card);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+        border: 1px solid var(--border);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      }
+      .stat-label {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: var(--muted);
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .table-card {
+        background: var(--card);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        overflow: hidden;
+      }
+      .table-header {
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .table-header h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th {
+        padding: 0.75rem 1rem;
+        text-align: left;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--muted);
+        background: #f8fafc;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      td {
+        padding: 0.875rem 1rem;
+        border-top: 1px solid var(--border);
+        font-size: 0.875rem;
+        color: var(--text);
+        vertical-align: middle;
+      }
+      tr:hover td {
+        background: #f8fafc;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+      .badge-blue {
+        background: #dbeafe;
+        color: var(--primary);
+      }
+      .badge-statut-ouvert {
+        background: #f0fdf4;
+        color: #16a34a;
+      }
+      .badge-statut-en_cours {
+        background: #fef3c7;
+        color: #d97706;
+      }
+      .badge-statut-ferme {
+        background: #f1f5f9;
+        color: var(--muted);
+      }
+      .badge-attente-validation {
+        background: #ede9fe;
+        color: #7c3aed;
+      }
+      .badge-priorite-critique {
+        background: #fef2f2;
+        color: var(--danger);
+      }
+      .badge-priorite-majeur {
+        background: #fef3c7;
+        color: #d97706;
+      }
+      .badge-priorite-mineur {
+        background: #f0fdf4;
+        color: #16a34a;
+      }
+
+      .filters {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+        flex-wrap: wrap;
+      }
+      .filter-select,
+      .search-input {
+        padding: 0.5rem 0.75rem;
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 0.875rem;
+        color: var(--text);
+        background: var(--card);
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .filter-select:focus,
+      .search-input:focus {
+        border-color: var(--primary);
+      }
+      .search-input {
+        min-width: 220px;
+      }
+
+      .btn {
+        padding: 0.6rem 1.25rem;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .btn:hover {
+        background: var(--primary-dark);
+      }
+      .btn-sm {
+        padding: 0.35rem 0.75rem;
+        font-size: 0.8rem;
+      }
+      .btn-danger {
+        background: var(--danger);
+      }
+      .btn-danger:hover {
+        background: #dc2626;
+      }
+      .btn-secondary {
+        background: var(--card);
+        color: var(--text);
+        border: 1.5px solid var(--border);
+      }
+      .btn-secondary:hover {
+        background: #f8fafc;
+      }
+
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.5);
+        z-index: 200;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+      }
+      .modal-overlay.open {
+        display: flex;
+      }
+      .modal {
+        background: white;
+        border-radius: var(--radius);
+        width: 100%;
+        max-width: 560px;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+      .modal-header {
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .modal-header h3 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text);
+      }
+      .modal-close {
+        background: none;
+        border: none;
+        color: var(--muted);
+        font-size: 1.5rem;
+        cursor: pointer;
+        line-height: 1;
+      }
+      .modal-body {
+        padding: 1.5rem;
+      }
+      .modal-footer {
+        padding: 1rem 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+      }
+      .form-group {
+        margin-bottom: 1.25rem;
+      }
+      label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text);
+        margin-bottom: 0.5rem;
+      }
+      input[type="text"],
+      input[type="email"],
+      input[type="password"],
+      select,
+      textarea {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 0.9rem;
+        color: var(--text);
+        background: #f8fafc;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: var(--primary);
+        background: white;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 120px;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: var(--muted);
+      }
+      .loading {
+        text-align: center;
+        padding: 2rem;
+        color: var(--muted);
+      }
+      .spinner {
+        display: inline-block;
+        width: 24px;
+        height: 24px;
+        border: 3px solid var(--border);
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .param-wrap {
+        max-width: 700px;
+        margin: 0 auto;
+        width: 100%;
+      }
+      .param-hero {
+        background: linear-gradient(
+          135deg,
+          #1e3a5f 0%,
+          #2563eb 60%,
+          #1d4ed8 100%
+        );
+        border-radius: 16px;
+        padding: 2rem 2rem 3.5rem;
+        margin-bottom: -2rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .param-hero::before {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .param-hero::after {
+        content: "";
+        position: absolute;
+        bottom: -60px;
+        right: 80px;
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .param-avatar-big {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        border: 3px solid rgba(255, 255, 255, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 1rem;
+      }
+      .param-hero h2 {
+        color: white;
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+      }
+      .param-hero p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.875rem;
+      }
+      .param-card {
+        background: var(--card);
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        box-shadow: 0 2px 16px rgba(15, 23, 42, 0.06);
+        margin-bottom: 1.25rem;
+        overflow: hidden;
+      }
+      .param-card-header {
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .param-card-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+      }
+      .param-card-header h3 {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text);
+      }
+      .param-card-body {
+        padding: 1.5rem;
+      }
+      .param-field {
+        margin-bottom: 1.1rem;
+      }
+      .param-field label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 0.4rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .param-field input {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 0.9rem;
+        color: var(--text);
+        background: #f8fafc;
+        outline: none;
+        transition: all 0.2s;
+      }
+      .param-field input:focus {
+        border-color: #2563eb;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      }
+      .param-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+      .param-grid-full {
+        grid-column: span 2;
+      }
+      .param-btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .param-btn-primary {
+        background: #2563eb;
+        color: white;
+      }
+      .param-btn-primary:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+      }
+      .param-btn-warning {
+        background: #f59e0b;
+        color: white;
+      }
+      .param-btn-warning:hover {
+        background: #d97706;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+      }
+      .param-alert {
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        margin-bottom: 1rem;
+        display: none;
+      }
+      .param-alert-success {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        color: #16a34a;
+      }
+      .param-alert-error {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #dc2626;
+      }
+      .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.875rem 1rem;
+        border-radius: 10px;
+        background: #f8fafc;
+        margin-bottom: 0.5rem;
+      }
+      .info-row:last-child {
+        margin-bottom: 0;
+      }
+      .info-label {
+        font-size: 0.8rem;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .info-value {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text);
+      }
+      .info-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      /* ─── RESPONSIVE : hamburger (masqué sur desktop) ─────────────── */
+      .hamburger-btn {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 1.4rem;
+        color: var(--text);
+        cursor: pointer;
+        padding: 0.25rem 0.5rem;
+      }
+      .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.4);
+        z-index: 90;
+      }
+      .sidebar-overlay.open { display: block; }
+
+      /* ─── TABLETTE (≤ 1024px) ─────────────────────────────────────── */
+      @media (max-width: 1024px) {
+        .stats-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+        .content { padding: 1.5rem; }
+      }
+
+      /* ─── MOBILE / TABLETTE PORTRAIT (≤ 968px) : sidebar off-canvas ── */
+      @media (max-width: 968px) {
+        .hamburger-btn { display: inline-block; }
+        .sidebar {
+          transform: translateX(-100%);
+          transition: transform 0.25s ease;
+        }
+        .sidebar.open { transform: translateX(0); }
+        .main { margin-left: 0; }
+        .content { padding: 1.25rem; }
+        .topbar { padding: 1rem 1.25rem; }
+        div[style*="grid-template-columns:1fr 1fr"] {
+          grid-template-columns: 1fr !important;
+        }
+      }
+
+      /* ─── MOBILE (≤ 640px) ─────────────────────────────────────────── */
+      @media (max-width: 640px) {
+        .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+        .stat-card { padding: 0.9rem; }
+        .stat-value { font-size: 1.3rem; }
+        .content { padding: 1rem; }
+        .topbar h1 { font-size: 1.05rem; }
+        .table-card { overflow-x: auto; }
+        table { min-width: 640px; }
+        .filters { flex-direction: column; align-items: stretch; }
+        .filters .search-input, .filters .filter-select { width: 100%; max-width: 100%; }
+        .modal { width: 94vw !important; max-width: 94vw !important; margin: 0 auto; }
+        .form-grid, div[style*="grid-template-columns:1fr 1fr"] {
+          grid-template-columns: 1fr !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="sidebar-logo" onclick="showPage('dashboard')" style="cursor:pointer;">
+        <h2>NovoDesk</h2>
+        <span>Panneau Admin</span>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active" onclick="showPage('dashboard')">
+          <i class="bi bi-speedometer2"></i>
+          Dashboard
+        </div>
+        <div class="nav-item" onclick="showPage('tickets')">
+          <i class="bi bi-ticket-detailed"></i>
+          Tickets
+        </div>
+        <div class="nav-item" onclick="showPage('utilisateurs')">
+          <i class="bi bi-people"></i>
+          Utilisateurs
+        </div>
+        <div class="nav-item" onclick="showPage('departements')">
+          <i class="bi bi-building"></i>
+          Départements
+        </div>
+        <div class="nav-item" onclick="showPage('categories')">
+          <i class="bi bi-tags"></i>
+          Catégories
+        </div>
+        <div class="nav-item" onclick="showPage('inventaire')">
+          <i class="bi bi-pc-display"></i>
+          Inventaire
+        </div>
+        <div class="nav-item" onclick="showPage('stock-disponible')">
+          <i class="bi bi-box-seam"></i>
+          Stock disponible
+        </div>
+        <div class="nav-item" onclick="showPage('historique')">
+          <i class="bi bi-clock-history"></i>
+          Historique
+        </div>
+        <div class="nav-item" onclick="showPage('maintenance')">
+          <i class="bi bi-tools"></i>
+          Maintenance
+        </div>
+        <div class="nav-item" onclick="showPage('parametres')">
+          <i class="bi bi-gear"></i>
+          Paramètres
+        </div>
+      </nav>
+      <div class="sidebar-user">
+        <div class="avatar" id="sidebarAvatar">A</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebarName">Admin</div>
+          <div class="user-role">Administrateur</div>
+        </div>
+        <button
+          onclick="logout()"
+          style="
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            font-size: 1.2rem;
+          "
+          title="Déconnexion"
+        >
+          <i class="bi bi-box-arrow-right"></i>
+        </button>
+      </div>
+    </aside>
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <main class="main">
+      <div class="topbar">
+        <button class="hamburger-btn" onclick="toggleSidebar()" aria-label="Menu">
+          <i class="bi bi-list"></i>
+        </button>
+        <h1 id="pageTitle">Dashboard</h1>
+        <button class="notif-btn" onclick="showPage('tickets')">
+          <i class="bi bi-bell" style="font-size:1.1rem;"></i>
+          <span class="notif-badge" id="notifCount">0</span>
+        </button>
+      </div>
+
+      <div class="content">
+        <div class="page active" id="page-dashboard">
+          <div class="stats-grid" id="statsGrid">
+            <div class="loading"><div class="spinner"></div></div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem;">
+            <div class="table-card" style="padding:1.25rem;">
+              <h3 style="font-size:0.95rem;font-weight:600;margin-bottom:1rem;"><i class="bi bi-bar-chart-fill"></i>&nbsp;Tickets par mois</h3>
+              <canvas id="chartTicketsMois" height="220"></canvas>
+            </div>
+            <div class="table-card" style="padding:1.25rem;">
+              <h3 style="font-size:0.95rem;font-weight:600;margin-bottom:1rem;"><i class="bi bi-pie-chart-fill"></i>&nbsp;Tickets par année</h3>
+              <canvas id="chartTicketsAnnee" height="220"></canvas>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-header">
+              <h3>Tickets Récents</h3>
+              <button class="btn btn-sm" onclick="showPage('tickets')">
+                Voir tout
+              </button>
+            </div>
+            <div id="recentTicketsTable">
+              <div class="loading"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="page-tickets">
+          <div class="filters">
+            <input
+              type="text"
+              class="search-input"
+              placeholder="Rechercher un ticket..."
+              id="searchInput"
+              oninput="filterTickets()"
+            />
+            <select
+              class="filter-select"
+              id="filterStatut"
+              onchange="filterTickets()"
+            >
+              <option value="">Tous les statuts</option>
+              <option value="en_cours">En cours</option>
+            </select>
+            <select
+              class="filter-select"
+              id="filterPriorite"
+              onchange="filterTickets()"
+            >
+              <option value="">Toutes priorités</option>
+              <option value="critique">Critique</option>
+              <option value="majeur">Majeur</option>
+              <option value="mineur">Mineur</option>
+            </select>
+          </div>
+          <div class="table-card">
+            <div class="table-header">
+              <h3>Tous les Tickets</h3>
+              <span
+                id="ticketsCount"
+                style="font-size: 0.875rem; color: var(--muted)"
+              ></span>
+            </div>
+            <div id="ticketsTable">
+              <div class="loading"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="page-utilisateurs">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;gap:0.75rem;flex-wrap:wrap;">
+            <div style="position:relative;flex:1;min-width:220px;max-width:380px;">
+              <i class="bi bi-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);"></i>
+              <input type="text" class="search-input" placeholder="Rechercher un utilisateur..." id="userSearch" oninput="filterUsers()" style="padding-left:2.2rem;width:100%;">
+            </div>
+            <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+              <button class="btn" onclick="openUserModal()">+ Nouvel utilisateur</button>
+              <button class="btn btn-secondary" onclick="showPage('depart-historique')"><i class="bi bi-box-arrow-right"></i>&nbsp;Historique des départs</button>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-header"><h3>Utilisateurs</h3></div>
+            <div id="usersTable">
+              <div class="loading"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="page-depart-historique">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;gap:0.75rem;flex-wrap:wrap;">
+            <button class="btn btn-secondary" onclick="showPage('utilisateurs')"><i class="bi bi-arrow-left"></i>&nbsp;Retour aux utilisateurs</button>
+            <button class="btn" style="background:#16a34a;" onclick="exportDepartsExcel()"><i class="bi bi-file-earmark-excel"></i>&nbsp;Télécharger Excel</button>
+          </div>
+          <div class="table-card">
+            <div class="table-header"><h3>Historique des départs (démissions / retraits)</h3></div>
+            <div id="departsTable">
+              <div class="loading"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="page-departements">
+          <div
+            style="
+              display: flex;
+              justify-content: flex-end;
+              margin-bottom: 1.25rem;
+            "
+          >
+            <button class="btn" onclick="openDepartementModal()">
+              + Nouveau département
+            </button>
+          </div>
+          <div class="table-card">
+            <div class="table-header"><h3>Départements</h3></div>
+            <div id="departementsTable">
+              <div class="loading"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="page-categories">
+          <div
+            style="
+              display: flex;
+              justify-content: flex-end;
+              margin-bottom: 1.25rem;
+            "
+          >
+            <button class="btn" onclick="openCategoryModal()">
+              + Nouvelle catégorie
+            </button>
+          </div>
+          <div class="table-card">
+            <div class="table-header"><h3>Catégories</h3></div>
+            <div id="categoriesTable">
+              <div class="loading"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="page-inventaire">
+          <h2 style="font-size:1.15rem;font-weight:700;color:var(--text);margin:0 0 1rem 0;">
+            <i class="bi bi-pc-display" style="color:var(--primary);"></i>&nbsp;Inventaire du Parc Informatique
+          </h2>
+
+          <div style="display:flex;justify-content:flex-start;align-items:center;margin-bottom:0.75rem;gap:0.6rem;flex-wrap:wrap;">
+            <button class="btn" onclick="ouvrirAjoutGroupeModal()"><i class="bi bi-plus-lg"></i>&nbsp;Ajouter un matériel</button>
+            <button class="btn" style="background:#16a34a;" onclick="exportInventaireExcel()"><i class="bi bi-file-earmark-excel"></i>&nbsp;Télécharger Excel</button>
+          </div>
+
+          <p style="font-size:0.85rem;color:var(--muted);margin:-0.5rem 0 1rem 0;">Une seule ligne par utilisateur — cliquez sur une ligne pour dérouler la liste complète de ses matériels.</p>
+
+          <div style="display:flex;justify-content:flex-start;align-items:center;margin-bottom:1.25rem;gap:0.6rem;flex-wrap:wrap;">
+            <div style="position:relative;flex:1;min-width:260px;max-width:420px;">
+              <i class="bi bi-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);"></i>
+              <input type="text" class="search-input" placeholder="Utilisateur, département..." id="invSearch" oninput="filterInventaire()" style="padding-left:2.2rem;width:100%;">
+            </div>
+            <button class="btn btn-secondary" onclick="toggleInventaireFilters()" id="invFilterToggleBtn" style="flex-shrink:0;">
+              <i class="bi bi-funnel"></i>&nbsp;Filtrer
+              <span id="invFilterBadge" style="display:none;background:var(--primary);color:#fff;border-radius:10px;padding:0 6px;font-size:0.7rem;margin-left:4px;">0</span>
+            </button>
+          </div>
+
+          <div class="table-card" id="invFilterPanel" style="display:none;margin-bottom:1.25rem;padding:1.25rem 1.5rem;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;">
+              <div class="form-group" style="margin:0;">
+                <label>Service / Département</label>
+                <select id="filterDepartement"><option value="">Tous</option></select>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label>Type de Poste</label>
+                <select id="filterTypePoste"><option value="">Tous</option></select>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label>OS</label>
+                <select id="filterOs"><option value="">Tous</option></select>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label>État</label>
+                <select id="filterEtat">
+                  <option value="">Tous</option>
+                  <option value="disponible">Disponible</option>
+                  <option value="attribue">Attribué</option>
+                  <option value="en_reparation">En réparation</option>
+                  <option value="hors_service">Hors service</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin:0;">
+  <label>Origine</label>
+  <select id="filterOrigine">
+    <option value="">Tous</option>
+    <option value="neuf">Neuf</option>
+    <option value="occasion">Occasion</option>
+    <option value="premiere_main">Première main</option>
+  </select>
+</div>
+              <div class="form-group" style="margin:0;">
+                <label>Marque</label>
+                <input type="text" id="filterMarque" placeholder="Ex: HP, DELL...">
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label>Responsable (voir son équipe)</label>
+                <select id="filterResponsable"><option value="">Tous</option></select>
+              </div>
+            </div>
+            <div style="display:flex;gap:0.6rem;margin-top:1rem;">
+              <button class="btn" onclick="applyInventaireFilters()"><i class="bi bi-check-lg"></i>&nbsp;Appliquer les filtres</button>
+              <button class="btn btn-secondary" onclick="resetInventaireFilters()">Réinitialiser</button>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div id="inventaireTable" style="overflow-x:auto;">
+              <div class="loading"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="page-historique">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+            <h2 style="font-size:1.1rem;font-weight:600;color:var(--text);">Historique des tickets fermés</h2>
+            <button class="btn" onclick="exportExcel()" style="background:#16a34a;"><i class="bi bi-file-earmark-excel"></i>&nbsp;Export Excel</button>
+          </div>
+          <div class="table-card">
+            <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--border);">
+              <input type="text" class="search-input" placeholder="Rechercher par titre ou créateur..." id="histSearch" oninput="filterHistorique()" style="max-width:400px;">
+            </div>
+            <div id="historiqueTable"><div class="loading"><div class="spinner"></div></div></div>
+          </div>
+        </div>
+
+        <div class="page" id="page-stock-disponible">
+          <h2 style="font-size:1.15rem;font-weight:700;color:var(--text);margin:0 0 1rem 0;">
+            <i class="bi bi-box-seam" style="color:var(--success);"></i>&nbsp;Stock disponible
+          </h2>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1.25rem;">Matériel disponible, non attribué et hors maintenance — prêt pour une nouvelle attribution.</p>
+          <div style="position:relative;max-width:360px;margin-bottom:1.25rem;">
+            <i class="bi bi-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);"></i>
+            <input type="text" class="search-input" placeholder="Code, type, marque..." id="stockSearch" oninput="filterStockDisponible()" style="padding-left:2.2rem;width:100%;">
+          </div>
+          <div class="table-card">
+            <div id="stockDisponibleTable" style="overflow-x:auto;">
+              <div class="loading"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="page-maintenance">
+          <h2 style="font-size:1.15rem;font-weight:700;color:var(--text);margin:0 0 1rem 0;">
+            <i class="bi bi-tools" style="color:var(--primary);"></i>&nbsp;Maintenance
+          </h2>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;gap:0.6rem;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <input type="checkbox" id="maintenanceEnCoursOnly" style="width:18px;height:18px;" onchange="loadMaintenance()">
+              <label style="margin:0;cursor:pointer;" for="maintenanceEnCoursOnly">Afficher uniquement le matériel actuellement en maintenance</label>
+            </div>
+            <div style="position:relative;flex:1;min-width:220px;max-width:360px;">
+              <i class="bi bi-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);"></i>
+              <input type="text" class="search-input" placeholder="Code, matériel, utilisateur, département..." id="maintenanceSearch" oninput="filterMaintenance()" style="padding-left:2.2rem;width:100%;">
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div id="maintenanceTable" style="overflow-x:auto;">
+              <div class="loading"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="page-parametres">
+          <div class="param-wrap">
+            <div class="param-hero">
+              <div class="param-avatar-big" id="paramAvatarBig">A</div>
+              <h2 id="paramHeroName">Mon compte</h2>
+              <p id="paramHeroRole">—</p>
+            </div>
+            <div
+              class="param-card"
+              style="
+                margin-top: 0;
+                border-top-left-radius: 0;
+                border-top-right-radius: 0;
+                padding-top: 2.5rem;
+              "
+            >
+              <div class="param-card-header">
+                <div class="param-card-icon" style="background: #dbeafe; color:#1d4ed8;"><i class="bi bi-person-fill"></i></div>
+                <h3>Informations personnelles</h3>
+              </div>
+              <div class="param-card-body">
+                <div class="param-alert param-alert-success" id="profilSuccess">
+                  Profil mis à jour avec succès !
+                </div>
+                <div
+                  class="param-alert param-alert-error"
+                  id="profilError"
+                ></div>
+                <div class="param-grid">
+                  <div class="param-field">
+                    <label>Prénom</label
+                    ><input
+                      type="text"
+                      id="paramPrenom"
+                      placeholder="Votre prénom"
+                    />
+                  </div>
+                  <div class="param-field">
+                    <label>Nom</label
+                    ><input type="text" id="paramNom" placeholder="Votre nom" />
+                  </div>
+                  <div class="param-field">
+                    <label>Email</label
+                    ><input
+                      type="email"
+                      id="paramEmail"
+                      placeholder="email@example.com"
+                    />
+                  </div>
+                  <div class="param-field">
+                    <label>Téléphone</label
+                    ><input
+                      type="text"
+                      id="paramTelephone"
+                      placeholder="06XXXXXXXX"
+                    />
+                  </div>
+                  <div class="param-field param-grid-full">
+                    <label>Département</label
+                    ><input
+                      type="text"
+                      id="paramDepartement"
+                      disabled
+                    />
+                  </div>
+                </div>
+                <button
+                  class="param-btn param-btn-primary"
+                  onclick="saveProfile()"
+                >
+                  Enregistrer les modifications
+                </button>
+              </div>
+            </div>
+            <div class="param-card">
+              <div class="param-card-header">
+                <div class="param-card-icon" style="background: #fef3c7; color:#d97706;"><i class="bi bi-shield-lock-fill"></i></div>
+                <h3>Sécurité — Changer le mot de passe</h3>
+              </div>
+              <div class="param-card-body">
+                <div class="param-alert param-alert-success" id="passSuccess">
+                  Mot de passe changé avec succès !
+                </div>
+                <div class="param-alert param-alert-error" id="passError"></div>
+                <div class="param-field">
+                  <label>Ancien mot de passe</label
+                  ><input
+                    type="password"
+                    id="oldPassword"
+                    placeholder="••••••••"
+                  />
+                </div>
+                <div class="param-grid">
+                  <div class="param-field">
+                    <label>Nouveau mot de passe</label
+                    ><input
+                      type="password"
+                      id="newPassword"
+                      placeholder="minimum 8 caractères"
+                    />
+                  </div>
+                  <div class="param-field">
+                    <label>Confirmer</label
+                    ><input
+                      type="password"
+                      id="confirmPassword"
+                      placeholder="••••••••"
+                    />
+                  </div>
+                </div>
+                <button
+                  class="param-btn param-btn-warning"
+                  onclick="changePassword()"
+                >
+                  Changer le mot de passe
+                </button>
+              </div>
+            </div>
+            <div class="param-card">
+              <div class="param-card-header">
+                <div class="param-card-icon" style="background: #f0fdf4; color:#16a34a;"><i class="bi bi-info-circle-fill"></i></div>
+                <h3>Informations du compte</h3>
+              </div>
+              <div class="param-card-body">
+                <div class="info-row">
+                  <span class="info-label">Nom d'utilisateur</span
+                  ><span class="info-value" id="infoUsername">—</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Rôle</span
+                  ><span
+                    id="infoRole"
+                    class="info-badge"
+                    style="background: #dbeafe; color: #1d4ed8"
+                    >—</span
+                  >
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Membre depuis</span
+                  ><span class="info-value" id="infoDate">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="modal-overlay" id="ticketModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3 id="modalTicketTitle">Détail du ticket</h3>
+          <button class="modal-close" onclick="closeModal('ticketModal')">
+            ×
+          </button>
+        </div>
+        <div class="modal-body" id="modalTicketBody"></div>
+        <div class="modal-footer" id="modalTicketFooter"></div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="userModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Créer un utilisateur</h3>
+          <button class="modal-close" onclick="closeModal('userModal')">
+            ×
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Nom d'utilisateur</label
+            ><input type="text" id="newUsername" placeholder="username" />
+          </div>
+          <div class="form-group">
+            <label>Email</label
+            ><input
+              type="email"
+              id="newEmail"
+              placeholder="email@example.com"
+            />
+          </div>
+          <div class="form-group">
+            <label>Prénom</label><input type="text" id="newFirstName" />
+          </div>
+          <div class="form-group">
+            <label>Nom</label><input type="text" id="newLastName" />
+          </div>
+          <div class="form-group">
+            <label>Rôle</label>
+            <select id="newRole">
+              <option value="employe">Employé</option>
+              <option value="technicien">Technicien IT</option>
+              <option value="admin">Administrateur</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Département</label>
+            <select id="newDepartement"><option value="">— Aucun —</option></select>
+          </div>
+          <div class="form-group" style="display:flex;align-items:center;gap:0.6rem;">
+            <input type="checkbox" id="newEstResponsable" style="width:18px;height:18px;">
+            <label style="margin:0;" for="newEstResponsable">Est responsable d'équipe</label>
+          </div>
+          <div class="form-group">
+            <label>Responsable (managé par)</label>
+            <select id="newResponsable"><option value="">— Aucun —</option></select>
+          </div>
+          <div class="form-group">
+            <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:0.9rem 1rem;">
+              <p style="font-size:0.85rem;color:#0369a1;margin:0;"><i class="bi bi-envelope-check"></i>&nbsp;Un mot de passe sera généré automatiquement et envoyé, avec le nom d'utilisateur et le lien de connexion, à l'adresse email ci-dessus.</p>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal('userModal')">
+            Annuler
+          </button>
+          <button class="btn" onclick="createUser()">Créer</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="categoryModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Nouvelle catégorie</h3>
+          <button class="modal-close" onclick="closeModal('categoryModal')">
+            ×
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Nom</label
+            ><input type="text" id="catNom" placeholder="Ex: Réseau" />
+          </div>
+          <div class="form-group">
+            <label>Description</label
+            ><textarea
+              id="catDescription"
+              placeholder="Description optionnelle..."
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            class="btn btn-secondary"
+            onclick="closeModal('categoryModal')"
+          >
+            Annuler
+          </button>
+          <button class="btn" onclick="createCategorie()">Créer</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="updateCategoryModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Modifier la catégorie</h3>
+          <button
+            class="modal-close"
+            onclick="closeModal('updateCategoryModal')"
+          >
+            ×
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="updateCatId" />
+          <div class="form-group">
+            <label>Nom</label
+            ><input
+              type="text"
+              id="updateCatNom"
+              placeholder="Nom de la catégorie"
+            />
+          </div>
+          <div class="form-group">
+            <label>Description</label
+            ><textarea
+              id="updateCatDescription"
+              placeholder="Description..."
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            class="btn btn-secondary"
+            onclick="closeModal('updateCategoryModal')"
+          >
+            Annuler
+          </button>
+          <button class="btn" onclick="updateCategorie()">
+            Enregistrer
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="departementModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3 id="departementModalTitle">Nouveau département</h3>
+          <button class="modal-close" onclick="closeModal('departementModal')">×</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="depId" />
+          <div class="form-group">
+            <label>Nom</label>
+            <input type="text" id="depNom" placeholder="Ex: Informatique" />
+          </div>
+          <div class="form-group">
+            <label>Téléphone local</label>
+            <input type="text" id="depTelephone" placeholder="Ex: 1234" />
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="depDescription" placeholder="Description optionnelle..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal('departementModal')">Annuler</button>
+          <button class="btn" onclick="saveDepartement()">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="editUserModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Modifier l'utilisateur</h3>
+          <button class="modal-close" onclick="closeModal('editUserModal')">×</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editUserId" />
+          <div class="form-group">
+            <label>Nom d'utilisateur</label>
+            <input type="text" id="editUsername" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="editEmail" />
+          </div>
+          <div class="form-group">
+            <label>Prénom</label><input type="text" id="editFirstName" />
+          </div>
+          <div class="form-group">
+            <label>Nom</label><input type="text" id="editLastName" />
+          </div>
+          <div class="form-group">
+            <label>Téléphone</label><input type="text" id="editTelephone" />
+          </div>
+          <div class="form-group">
+            <label>Rôle</label>
+            <select id="editRole">
+              <option value="employe">Employé</option>
+              <option value="technicien">Technicien IT</option>
+              <option value="admin">Administrateur</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Département</label>
+            <select id="editDepartement"><option value="">— Aucun —</option></select>
+          </div>
+          <div class="form-group" style="display:flex;align-items:center;gap:0.6rem;">
+            <input type="checkbox" id="editEstResponsable" style="width:18px;height:18px;">
+            <label style="margin:0;" for="editEstResponsable">Est responsable d'équipe</label>
+          </div>
+          <div class="form-group">
+            <label>Responsable (managé par)</label>
+            <select id="editResponsable"><option value="">— Aucun —</option></select>
+          </div>
+          <div class="form-group">
+            <label>Compte actif</label>
+            <select id="editIsActive">
+              <option value="true">Actif</option>
+              <option value="false">Désactivé</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal('editUserModal')">Annuler</button>
+          <button class="btn" onclick="saveUserEdit()">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="materielModal">
+      <div class="modal" style="max-width:640px;">
+        <div class="modal-header">
+          <h3 id="materielModalTitle">Nouveau matériel</h3>
+          <button class="modal-close" onclick="closeModal('materielModal')">×</button>
+        </div>
+        <div class="modal-body" style="max-height:70vh;overflow-y:auto;">
+          <input type="hidden" id="matId" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 1rem;">
+            <div class="form-group">
+              <label>Service / Département</label>
+              <select id="matDepartement"><option value="">— Aucun —</option></select>
+            </div>
+            <div class="form-group">
+              <label>Code Interne *</label>
+              <input type="text" id="matCodeInterne" placeholder="Ex: PC-0092">
+            </div>
+            <div class="form-group">
+              <label>Type de Poste *</label>
+              <div style="display:flex;gap:0.4rem;">
+                <select id="matTypePoste" style="flex:1;"></select>
+                <button type="button" class="btn btn-secondary" title="Ajouter un type de poste" onclick="ajouterTypePoste()" style="flex-shrink:0;padding:0.5rem 0.7rem;"><i class="bi bi-plus-lg"></i></button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Marque</label>
+              <input type="text" id="matMarque" placeholder="Ex: HP, DELL...">
+            </div>
+            <div class="form-group" style="grid-column:1 / -1;">
+              <label>Configuration</label>
+              <input type="text" id="matConfiguration" placeholder="Ex: i5-6500T / 8Go / 512Gb">
+            </div>
+            <div class="form-group">
+              <label>Responsable / Groupe</label>
+              <select id="matResponsableGroupe" onchange="onMatResponsableGroupeChange()">
+                <option value="">— Non attribué —</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Utilisateur</label>
+              <select id="matUtilisateur"><option value="">— Non attribué —</option></select>
+            </div>
+            <div class="form-group">
+              <label>OS</label>
+              <div style="display:flex;gap:0.4rem;">
+                <select id="matOs" style="flex:1;"><option value="">— Non applicable —</option></select>
+                <button type="button" class="btn btn-secondary" title="Ajouter un OS" onclick="ajouterOs()" style="flex-shrink:0;padding:0.5rem 0.7rem;"><i class="bi bi-plus-lg"></i></button>
+              </div>
+            </div>
+            <div class="form-group" style="grid-column:1 / -1;">
+              <label>Logiciels</label>
+              <textarea id="matLogiciels" rows="3" placeholder="Ex: Microsoft Office, Tadbir al oujra..."></textarea>
+            </div>
+            <div class="form-group">
+              <label>Fournisseur</label>
+              <input type="text" id="matFournisseur" placeholder="Ex: PCPRICE">
+            </div>
+            <div class="form-group">
+              <label>Nom Matériel</label>
+              <input type="text" id="matNomMateriel" placeholder="Ex: NOVO-001">
+            </div>
+            <div class="form-group">
+              <label>Date d'achat</label>
+              <input type="date" id="matDateAchat">
+            </div>
+            <div class="form-group">
+              <label>Contrat</label>
+              <input type="text" id="matContrat">
+            </div>
+            <div class="form-group">
+              <label>Garantie</label>
+              <input type="text" id="matGarantie" placeholder="Ex: 2 ans, jusqu'au 12/2027...">
+            </div>
+            <div class="form-group">
+              <label>N° Téléphone</label>
+              <input type="text" id="matNTel">
+            </div>
+            <div class="form-group">
+              <label>N° Orange</label>
+              <input type="text" id="matNOrange">
+            </div>
+            <div class="form-group">
+              <label>GSM</label>
+              <input type="text" id="matGsm" placeholder="Ex: 06XXXXXXXX">
+            </div>
+            <div class="form-group">
+              <label>Téléphone Fixe</label>
+              <input type="text" id="matTelephoneFixe" placeholder="Ex: 05XXXXXXXX">
+            </div>
+            <div class="form-group" style="display:flex;align-items:center;gap:0.6rem;padding-top:1.6rem;">
+              <input type="checkbox" id="matPucePresente" style="width:18px;height:18px;">
+              <label style="margin:0;" for="matPucePresente">Puce présente</label>
+            </div>
+            <div class="form-group" style="display:flex;align-items:center;gap:0.6rem;padding-top:1.6rem;">
+              <input type="checkbox" id="matModemFonctionnel" style="width:18px;height:18px;">
+              <label style="margin:0;" for="matModemFonctionnel">Modem fonctionnel</label>
+            </div>
+            <div class="form-group" style="display:flex;align-items:center;gap:0.6rem;padding-top:1.6rem;">
+              <input type="checkbox" id="matPcFonctionnel" style="width:18px;height:18px;">
+              <label style="margin:0;" for="matPcFonctionnel">PC fonctionnel</label>
+            </div>
+            <div class="form-group">
+              <label>N° / Identifiant</label>
+              <input type="text" id="matNumeroIdentifiant" placeholder="N° de ligne, IMEI, ICCID... selon le type">
+            </div>
+            <div class="form-group">
+              <label>Secteur</label>
+              <input type="text" id="matSecteur" placeholder="Ex: Bâtiment A, 2ème étage...">
+            </div>
+            <div class="form-group">
+              <label>État</label>
+              <select id="matEtat">
+                <option value="disponible">Disponible</option>
+                <option value="attribue">Attribué</option>
+                <option value="en_reparation">En réparation</option>
+                <option value="hors_service">Hors service</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Origine</label>
+              <select id="matOrigine">
+                <option value="">— Non spécifié —</option>
+                <option value="neuf">Neuf</option>
+                <option value="occasion">Occasion</option>
+                <option value="premiere_main">Première main</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal('materielModal')">Annuler</button>
+          <button class="btn" onclick="saveMateriel()">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="materielDetailModal">
+      <div class="modal" style="max-width:600px;">
+        <div class="modal-header">
+          <h3>Détails du matériel</h3>
+          <button class="modal-close" onclick="closeModal('materielDetailModal')">×</button>
+        </div>
+        <div class="modal-body" id="materielDetailBody" style="max-height:70vh;overflow-y:auto;"></div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal('materielDetailModal')">Fermer</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="equipeModal">
+      <div class="modal" style="max-width:560px;">
+        <div class="modal-header">
+          <h3 id="equipeModalTitle"><i class="bi bi-people-fill"></i>&nbsp;Équipe</h3>
+          <button class="modal-close" onclick="closeModal('equipeModal')">×</button>
+        </div>
+        <div class="modal-body" id="equipeModalBody" style="max-height:70vh;overflow-y:auto;"></div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal('equipeModal')">Fermer</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="transfererModal">
+      <div class="modal" style="max-width:460px;">
+        <div class="modal-header">
+          <h3><i class="bi bi-arrow-left-right"></i>&nbsp;Transférer le matériel</h3>
+          <button class="modal-close" onclick="closeModal('transfererModal')">×</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="transfMatId" />
+          <p id="transfMatInfo" style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;"></p>
+          <div class="form-group">
+            <label>Responsable / Groupe</label>
+            <select id="transfResponsableGroupe" onchange="onTransfResponsableGroupeChange()">
+              <option value="">— Non attribué —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Nouvel utilisateur</label>
+            <select id="transfUtilisateur"><option value="">— Non attribué —</option></select>
+          </div>
+          <div class="form-group">
+            <label>Commentaire (optionnel)</label>
+            <input type="text" id="transfCommentaire" placeholder="Ex: changement de poste...">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal('transfererModal')">Annuler</button>
+          <button class="btn" onclick="confirmerTransfert()"><i class="bi bi-check-lg"></i>&nbsp;Transférer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL REPARATION / REATTRIBUTION -->
+    <div class="modal-overlay" id="reparationModal">
+      <div class="modal" style="max-width:460px;">
+        <div class="modal-header">
+          <h3><i class="bi bi-wrench-adjustable-circle"></i>&nbsp;Matériel réparé</h3>
+          <button class="modal-close" onclick="closeModal('reparationModal')">×</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="reparMaterielId" />
+          <p id="reparMaterielInfo" style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;"></p>
+          <p style="font-size:0.85rem;margin-bottom:1rem;">Ce matériel est maintenant réparé et fonctionnel. Voulez-vous le réattribuer à un utilisateur immédiatement, ou le laisser disponible dans le stock ?</p>
+          <div class="form-group">
+            <label>Responsable / Groupe (optionnel)</label>
+            <select id="reparResponsableGroupe" onchange="onReparResponsableGroupeChange()">
+              <option value="">— Laisser disponible (Stock) —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Utilisateur à qui réattribuer</label>
+            <select id="reparUtilisateur"><option value="">— Aucun (rester en Stock disponible) —</option></select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal('reparationModal')">Annuler</button>
+          <button class="btn" style="background:#16a34a;" onclick="confirmerReparation()"><i class="bi bi-check-lg"></i>&nbsp;Confirmer la réparation</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL : AJOUTER PLUSIEURS MATERIELS POUR UN UTILISATEUR -->
+    <div class="modal-overlay" id="ajoutGroupeModal">
+      <div class="modal" style="max-width:920px;">
+        <div class="modal-header">
+          <h3><i class="bi bi-plus-lg"></i>&nbsp;Ajouter plusieurs matériels</h3>
+          <button class="modal-close" onclick="closeModal('ajoutGroupeModal')">×</button>
+        </div>
+        <div class="modal-body" style="max-height:70vh;overflow-y:auto;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+            <div class="form-group" style="margin:0;">
+              <label>Responsable / Groupe (optionnel)</label>
+              <select id="grpResponsableGroupe" onchange="onGrpResponsableGroupeChange()">
+                <option value="">— Aucun —</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>Utilisateur bénéficiaire</label>
+              <select id="grpUtilisateur"><option value="">— Non attribué (stock) —</option></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Département (optionnel, appliqué à tous les matériels ci-dessous)</label>
+            <select id="grpDepartement"><option value="">— Aucun —</option></select>
+          </div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:1rem 0;">
+          <div id="grpMaterielsListe"></div>
+          <button class="btn btn-secondary" type="button" onclick="ajouterLigneGroupe()" style="margin-top:0.5rem;">
+            <i class="bi bi-plus-lg"></i>&nbsp;Ajouter une ligne de matériel
+          </button>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal('ajoutGroupeModal')">Annuler</button>
+          <button class="btn" onclick="enregistrerAjoutGroupe()"><i class="bi bi-check-lg"></i>&nbsp;Enregistrer tout</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="departModal">
+      <div class="modal" style="max-width:560px;">
+        <div class="modal-header">
+          <h3 id="departModalTitle"><i class="bi bi-box-arrow-right"></i>&nbsp;Départ de l'utilisateur</h3>
+          <button class="modal-close" onclick="closeModal('departModal')">×</button>
+        </div>
+        <div class="modal-body" style="max-height:70vh;overflow-y:auto;">
+          <input type="hidden" id="departUserId" />
+
+          <div id="departEtape1">
+            <div class="form-group">
+              <label>Motif du départ</label>
+              <select id="departMotif">
+                <option value="demission">Démission</option>
+                <option value="retrait">Retrait</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Commentaire (optionnel)</label>
+              <input type="text" id="departCommentaire" placeholder="Ex: fin de contrat, mutation...">
+            </div>
+          </div>
+
+          <div id="departEtape2" style="display:none;">
+            <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">
+              Cochez le matériel effectivement restitué par <strong id="departUserNom"></strong> :
+            </p>
+            <div id="departMaterielListe"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal('departModal')">Annuler</button>
+          <button class="btn" id="departBtnSuivant" onclick="departEtapeSuivante()">Suivant&nbsp;<i class="bi bi-arrow-right"></i></button>
+          <button class="btn" id="departBtnEnregistrer" style="display:none;background:#d97706;" onclick="enregistrerDepart()"><i class="bi bi-check-lg"></i>&nbsp;Enregistrer le départ</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API = "http://127.0.0.1:8000/api";
+      const user = JSON.parse(localStorage.getItem("user") || "{}");
+      if (!localStorage.getItem("access_token") || user.role !== "admin")
+        window.location.href = "login.html";
+
+      document.getElementById("sidebarName").textContent =
+        `${user.first_name} ${user.last_name}`.trim() || user.username;
+      document.getElementById("sidebarAvatar").textContent = (user.first_name ||
+        user.username ||
+        "A")[0].toUpperCase();
+
+      const DT_FR = {
+        emptyTable: "Aucune donnée disponible",
+        info: "Affichage de _START_ à _END_ sur _TOTAL_ éléments",
+        infoEmpty: "Aucun élément",
+        infoFiltered: "(filtré à partir de _MAX_ éléments)",
+        lengthMenu: "Afficher _MENU_ éléments",
+        loadingRecords: "Chargement...",
+        processing: "Traitement...",
+        search: "Rechercher :",
+        zeroRecords: "Aucun résultat trouvé",
+        paginate: { first: "Premier", last: "Dernier", next: "Suivant", previous: "Précédent" },
+      };
+      function initDataTable(containerId, opts = {}) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        const table = el.querySelector("table");
+        if (!table) return;
+        if ($.fn.DataTable.isDataTable(table)) {
+          $(table).DataTable().destroy();
+        }
+        $(table).DataTable({
+          language: DT_FR,
+          pageLength: 10,
+          lengthMenu: [5, 10, 25, 50, 100],
+          order: [],
+          ...opts,
+        });
+      }
+
+      async function apiCall(endpoint, options = {}) {
+        const token = localStorage.getItem("access_token");
+        const isFormData = options.body instanceof FormData;
+        const headers = {
+          ...(!isFormData ? { "Content-Type": "application/json" } : {}),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(options.headers || {}),
+        };
+        const res = await fetch(`${API}${endpoint}`, { ...options, headers });
+        if (res.status === 401) {
+          localStorage.clear();
+          window.location.href = "login.html";
+          return;
+        }
+        if (res.status === 204) return null;
+        const contentType = res.headers.get("content-type") || "";
+        if (!contentType.includes("application/json")) {
+          const text = await res.text();
+          throw new Error(`Erreur serveur (HTTP ${res.status}). Vérifiez la console Django (terminal runserver) pour le détail. Extrait de la réponse : ${text.slice(0, 200)}`);
+        }
+        const data = await res.json();
+        if (!res.ok) throw new Error(JSON.stringify(data));
+        return data;
+      }
+
+      function showPage(name) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((n) => n.classList.remove("active"));
+        document.getElementById(`page-${name}`).classList.add("active");
+        const navEl = document.querySelector(`.nav-item[onclick="showPage('${name}')"]`);
+        if (navEl) navEl.classList.add("active");
+        const titles = {
+          dashboard: "Dashboard",
+          tickets: "Tickets",
+          utilisateurs: "Utilisateurs",
+          departements: "Départements",
+          categories: "Catégories",
+          inventaire: "Inventaire",
+          "stock-disponible": "Stock disponible",
+          "depart-historique": "Historique des départs",
+          historique: "Historique",
+          maintenance: "Maintenance",
+          parametres: "Paramètres",
+        };
+        document.getElementById("pageTitle").textContent = titles[name];
+        if (name === "dashboard") loadDashboard();
+        if (name === "tickets") loadTickets();
+        if (name === "utilisateurs") loadUsers();
+        if (name === "departements") loadDepartements();
+        if (name === "categories") loadCategories();
+        if (name === "inventaire") loadInventaire();
+        if (name === "stock-disponible") loadStockDisponible();
+        if (name === "depart-historique") loadDepartsHistorique();
+        if (name === "historique") loadHistorique();
+        if (name === "maintenance") loadMaintenance();
+        if (name === "parametres") loadParametres();
+      }
+
+      function toggleSidebar() {
+        document.querySelector(".sidebar").classList.toggle("open");
+        document.getElementById("sidebarOverlay").classList.toggle("open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+      }
+      function logout() {
+        localStorage.clear();
+        window.location.href = "login.html";
+      }
+
+      function badgeStatut(s) {
+        const l = {
+          en_cours: "En cours",
+          ferme: "Fermé",
+        };
+        return `<span class="badge badge-statut-${s}">${l[s] || s}</span>`;
+      }
+      function badgeValidation(t) {
+        return t.validation_demandee
+          ? '<span class="badge badge-attente-validation"><i class="bi bi-hourglass-split"></i>&nbsp;Validation requise</span>'
+          : "";
+      }
+      function badgePriorite(p) {
+        const l = {
+          critique: "Critique",
+          majeur: "Majeur",
+          mineur: "Mineur",
+        };
+        return `<span class="badge badge-priorite-${p}">${l[p] || p}</span>`;
+      }
+
+      let chartMoisInstance = null;
+      let chartAnneeInstance = null;
+
+      async function loadDashboard() {
+        const stats = await apiCall("/statistiques/");
+        document.getElementById("statsGrid").innerHTML = `
+        <div class="stat-card"><div class="stat-label">Total Tickets</div><div class="stat-value">${stats.total_tickets}</div></div>
+        <div class="stat-card"><div class="stat-label">En cours</div><div class="stat-value" style="color:var(--warning)">${stats.tickets_en_cours}</div></div>
+        <div class="stat-card"><div class="stat-label">Validation requise</div><div class="stat-value" style="color:#7c3aed">${stats.tickets_en_attente_validation}</div></div>
+        <div class="stat-card"><div class="stat-label">Fermés</div><div class="stat-value" style="color:var(--muted)">${stats.tickets_fermes}</div></div>
+        <div class="stat-card"><div class="stat-label">Critiques</div><div class="stat-value" style="color:var(--danger)">${stats.tickets_critiques}</div></div>
+        <div class="stat-card"><div class="stat-label">Utilisateurs</div><div class="stat-value">${stats.total_utilisateurs}</div></div>
+        <div class="stat-card"><div class="stat-label">Techniciens</div><div class="stat-value">${stats.total_techniciens}</div></div>
+        <div class="stat-card"><div class="stat-label">Départements</div><div class="stat-value">${stats.total_departements}</div></div>`;
+
+        renderChartsDashboard(stats.tickets_par_mois || [], stats.tickets_par_annee || []);
+
+        const ticketsData = await apiCall("/tickets/?page=1");
+        renderTicketsTable(
+          ticketsData.results.slice(0, 8),
+          "recentTicketsTable",
+        );
+      }
+
+      function renderChartsDashboard(parMois, parAnnee) {
+        const ctxMois = document.getElementById("chartTicketsMois");
+        const ctxAnnee = document.getElementById("chartTicketsAnnee");
+        if (chartMoisInstance) chartMoisInstance.destroy();
+        if (chartAnneeInstance) chartAnneeInstance.destroy();
+
+        const moisLabels = parMois.map(p => {
+          const [y, m] = p.mois.split("-");
+          const noms = ["Jan","Fév","Mar","Avr","Mai","Juin","Juil","Août","Sep","Oct","Nov","Déc"];
+          return `${noms[parseInt(m,10)-1]} ${y}`;
+        });
+        chartMoisInstance = new Chart(ctxMois, {
+          type: "bar",
+          data: {
+            labels: moisLabels,
+            datasets: [{
+              label: "Tickets créés",
+              data: parMois.map(p => p.nb),
+              backgroundColor: "#4f46e5",
+              borderRadius: 6,
+            }],
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+          },
+        });
+
+        chartAnneeInstance = new Chart(ctxAnnee, {
+          type: "doughnut",
+          data: {
+            labels: parAnnee.map(p => p.annee),
+            datasets: [{
+              data: parAnnee.map(p => p.nb),
+              backgroundColor: ["#4f46e5", "#0ea5e9", "#16a34a", "#d97706", "#dc2626", "#7c3aed"],
+            }],
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { position: "bottom" } },
+          },
+        });
+      }
+
+      let allTickets = [];
+      async function loadTickets() {
+        const data = await apiCall("/tickets/");
+        allTickets = data.results || [];
+        document.getElementById("ticketsCount").textContent =
+          `${allTickets.length} ticket(s)`;
+        renderTicketsTable(allTickets, "ticketsTable");
+      }
+
+      function filterTickets() {
+        const search = document
+          .getElementById("searchInput")
+          .value.toLowerCase();
+        const statut = document.getElementById("filterStatut").value;
+        const priorite = document.getElementById("filterPriorite").value;
+        const filtered = allTickets.filter(
+          (t) =>
+            (!search ||
+              t.titre.toLowerCase().includes(search) ||
+              (t.createur_nom || "").toLowerCase().includes(search)) &&
+            (!statut || t.statut === statut) &&
+            (!priorite || t.priorite === priorite),
+        );
+        document.getElementById("ticketsCount").textContent =
+          `${filtered.length} ticket(s)`;
+        renderTicketsTable(filtered, "ticketsTable");
+      }
+
+      function renderTicketsTable(tickets, containerId) {
+        if (!tickets.length) {
+          document.getElementById(containerId).innerHTML =
+            '<div class="empty-state"><p>Aucun ticket trouvé</p></div>';
+          return;
+        }
+        document.getElementById(containerId).innerHTML = `
+        <table>
+          <thead><tr><th>#</th><th>Titre</th><th>Statut</th><th>Priorité</th><th>Créateur</th><th>Technicien</th><th>Catégorie</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${tickets
+              .map(
+                (t) => `
+              <tr>
+                <td><strong style="color:var(--primary);">#${t.id}</strong></td>
+                <td>${t.titre}</td>
+                <td>${badgeStatut(t.statut)} ${badgeValidation(t)}</td>
+                <td>${badgePriorite(t.priorite)}</td>
+                <td>${t.createur_nom || "—"}</td>
+                <td>${t.technicien_nom || '<span style="color:var(--muted)">Non assigné</span>'}</td>
+                <td>${t.categorie_nom || "—"}</td>
+                <td><button class="btn btn-sm" onclick="openTicketDetail(${t.id})">Voir</button></td>
+              </tr>`,
+              )
+              .join("")}
+          </tbody>
+        </table>`;
+        initDataTable(containerId, { columnDefs: [{ orderable: false, targets: -1 }], dom: "lrtip" });
+      }
+
+      async function openTicketDetail(id) {
+        document.getElementById("ticketModal").classList.add("open");
+        document.getElementById("modalTicketBody").innerHTML =
+          '<div class="loading"><div class="spinner"></div></div>';
+        const ticket = await apiCall(`/tickets/${id}/`);
+        document.getElementById("modalTicketTitle").textContent =
+          `#${ticket.id} — ${ticket.titre}`;
+        document.getElementById("modalTicketBody").innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+          <div><strong>Statut:</strong> ${badgeStatut(ticket.statut)} ${badgeValidation(ticket)}</div>
+          <div><strong>Priorité:</strong> ${badgePriorite(ticket.priorite)}</div>
+          <div><strong>Créateur:</strong> ${ticket.createur?.first_name || ""} ${ticket.createur?.last_name || ""}</div>
+          <div><strong>Technicien:</strong> ${ticket.technicien ? `<span style="color:var(--success);font-weight:600;">${ticket.technicien.first_name} ${ticket.technicien.last_name}</span>` : '<span style="color:var(--danger);"><i class="bi bi-exclamation-triangle-fill"></i> Non pris en charge</span>'}</div>
+          <div><strong>Catégorie:</strong> ${ticket.categorie?.nom || "—"}</div>
+          <div><strong>Créé le:</strong> ${new Date(ticket.created_at).toLocaleString("fr-FR")}</div>
+        </div>
+        <div style="margin-bottom:1.5rem;"><strong>Description:</strong><p style="margin-top:0.5rem;color:var(--muted);line-height:1.6;">${ticket.description}</p></div>
+        ${!ticket.technicien ? '<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:0.9rem 1rem;margin-bottom:1.5rem;"><p style="color:var(--danger);font-size:0.85rem;margin:0;"><i class="bi bi-exclamation-triangle-fill"></i> Ce ticket n\'est pas encore pris en charge. Tous les techniciens ont été notifiés ; le premier disponible le prendra en charge.</p></div>' : ""}
+        <div style="margin-bottom:1.5rem;">
+          <strong><i class="bi bi-clock-history"></i>&nbsp;Historique (${(ticket.historique || []).length}) :</strong>
+          <div style="margin-top:0.75rem;max-height:180px;overflow-y:auto;">
+            ${(ticket.historique || []).map(h => `
+              <div style="padding:0.5rem 0.75rem;background:#f8fafc;border-radius:6px;margin-bottom:0.4rem;font-size:0.8rem;">
+                <strong>${h.auteur?.username || "—"}</strong> — ${h.action}
+                <span style="color:var(--muted);margin-left:0.5rem;">${new Date(h.created_at).toLocaleString("fr-FR")}</span>
+              </div>`).join("") || '<p style="color:var(--muted);font-size:0.8rem;">Aucun historique.</p>'}
+          </div>
+        </div>
+        <div>
+          <strong>Commentaires (${ticket.commentaires.length}):</strong>
+          <div style="margin-top:0.75rem;max-height:200px;overflow-y:auto;">
+            ${
+              ticket.commentaires
+                .map(
+                  (c) => `
+              <div style="padding:0.75rem;background:#f8fafc;border-radius:8px;margin-bottom:0.5rem;">
+                <strong style="font-size:0.8rem;">${c.auteur.username}</strong>
+                <span style="font-size:0.75rem;color:var(--muted);margin-left:0.5rem;">${new Date(c.created_at).toLocaleString("fr-FR")}</span>
+                <p style="margin-top:0.25rem;font-size:0.875rem;">${c.contenu}</p>
+              </div>`,
+                )
+                .join("") ||
+              '<p style="color:var(--muted);font-size:0.875rem;">Aucun commentaire.</p>'
+            }
+          </div>
+        </div>`;
+        document.getElementById("modalTicketFooter").innerHTML = `
+        <button class="btn btn-secondary" onclick="closeModal('ticketModal')">Fermer</button>`;
+      }
+
+
+      let allDepartements = [];
+      async function loadUsers() {
+        await refreshUsersTable();
+      }
+
+      async function refreshUsersTable() {
+        const search = document.getElementById("userSearch").value.trim();
+        const query = search ? `?search=${encodeURIComponent(search)}` : "";
+        const data = await apiCall(`/users/${query}`);
+        const users = (data.results || []).filter((u) => u.role !== "admin");
+        renderUsersTable(users);
+      }
+
+      function filterUsers() { refreshUsersTable(); }
+
+      function renderUsersTable(users) {
+        document.getElementById("usersTable").innerHTML = `
+        <table>
+          <thead><tr><th>#</th><th>Nom</th><th>Email</th><th>Rôle</th><th>Département</th><th>Responsable</th><th>Statut</th><th>Inscrit le</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${users
+              .map(
+                (u) => `
+              <tr>
+                <td>${u.id}</td>
+                <td><strong>${u.first_name} ${u.last_name}</strong><br><span style="color:var(--muted);font-size:0.8rem;">@${u.username}</span>${u.est_responsable ? ' <span class="badge" style="background:#ede9fe;color:#7c3aed;font-size:0.65rem;">Responsable</span>' : ""}</td>
+                <td>${u.email}</td>
+                <td><span class="badge badge-blue">${u.role}</span></td>
+                <td>${u.departement ? u.departement.nom : "—"}</td>
+                <td>${u.responsable_nom || '<span style="color:var(--muted);">—</span>'}</td>
+                <td>${u.is_active ? '<span class="badge" style="background:#f0fdf4;color:#16a34a;">Actif</span>' : '<span class="badge" style="background:#fef2f2;color:var(--danger);">Désactivé</span>'}</td>
+                <td>${new Date(u.created_at).toLocaleDateString("fr-FR")}</td>
+                <td style="display:flex;gap:0.4rem;">
+                  ${u.est_responsable ? `<button class="btn btn-sm" style="background:#7c3aed;color:#fff;" title="Voir l'équipe" onclick="voirEquipe(${u.id}, '${(u.first_name + ' ' + u.last_name).replace(/'/g, "&#39;")}')"><i class="bi bi-people-fill"></i></button>` : ""}
+                  <button class="btn btn-sm btn-secondary" title="Modifier" onclick='editUser(${JSON.stringify(u).replace(/'/g, "&#39;")})'><i class="bi bi-pencil"></i></button>
+                  <button class="btn btn-sm" style="background:#0ea5e9;color:#fff;" title="Réinitialiser le mot de passe (mot de passe oublié)" onclick="reinitialiserMotDePasse(${u.id}, '${(u.first_name + ' ' + u.last_name).replace(/'/g, "&#39;")}')"><i class="bi bi-key-fill"></i></button>
+                  <button class="btn btn-sm" style="background:#d97706;color:#fff;" title="Départ (démission/retrait)" onclick='ouvrirDepartModal(${JSON.stringify(u).replace(/'/g, "&#39;")})'><i class="bi bi-box-arrow-right"></i></button>
+                  <button class="btn btn-sm btn-danger" title="Supprimer" onclick="deleteUser(${u.id})"><i class="bi bi-trash"></i></button>
+                </td>
+              </tr>`,
+              )
+              .join("")}
+          </tbody>
+        </table>`;
+        initDataTable("usersTable", { columnDefs: [{ orderable: false, targets: -1 }], dom: "lrtip" });
+      }
+
+      async function reinitialiserMotDePasse(userId, nom) {
+        if (!confirm(`Envoyer un nouveau mot de passe à ${nom} par email ?\n\nL'utilisateur devra le changer dès sa prochaine connexion.`)) return;
+        try {
+          const data = await apiCall(`/users/${userId}/reinitialiser-mot-de-passe/`, { method: "POST" });
+          alert(data.message || "Nouveau mot de passe envoyé.");
+        } catch (e) {
+          alert("Erreur : " + (e.message || JSON.stringify(e)));
+        }
+      }
+
+      async function voirEquipe(userId, nom) {
+        document.getElementById("equipeModalTitle").innerHTML = `<i class="bi bi-people-fill"></i>&nbsp;Équipe de ${nom}`;
+        document.getElementById("equipeModalBody").innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+        openModal("equipeModal");
+        const membres = await apiCall(`/users/${userId}/equipe/`);
+        if (!membres.length) {
+          document.getElementById("equipeModalBody").innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">Aucun membre rattaché à ce responsable.</p>';
+          return;
+        }
+        document.getElementById("equipeModalBody").innerHTML = membres.map(m => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.7rem 0.9rem;background:#f8fafc;border-radius:8px;margin-bottom:0.5rem;">
+            <div>
+              <strong>${m.first_name} ${m.last_name}</strong>
+              <span style="color:var(--muted);font-size:0.8rem;"> — @${m.username}</span><br>
+              <span style="font-size:0.78rem;color:var(--muted);">${m.email} ${m.departement ? "· " + m.departement.nom : ""}</span>
+            </div>
+            <span class="badge badge-blue">${m.role}</span>
+          </div>`).join("");
+      }
+
+      let departMateriels = [];
+
+      function ouvrirDepartModal(u) {
+        document.getElementById("departUserId").value = u.id;
+        document.getElementById("departModalTitle").innerHTML =
+          `<i class="bi bi-box-arrow-right"></i>&nbsp;Départ de ${u.first_name} ${u.last_name}`;
+        document.getElementById("departMotif").value = "demission";
+        document.getElementById("departCommentaire").value = "";
+        document.getElementById("departEtape1").style.display = "block";
+        document.getElementById("departEtape2").style.display = "none";
+        document.getElementById("departBtnSuivant").style.display = "inline-block";
+        document.getElementById("departBtnEnregistrer").style.display = "none";
+        openModal("departModal");
+      }
+
+      async function departEtapeSuivante() {
+        const userId = document.getElementById("departUserId").value;
+        const data = await apiCall(`/users/${userId}/materiels-actifs/`);
+        departMateriels = data || [];
+        const users = await apiCall(`/users/${userId}/`);
+        document.getElementById("departUserNom").textContent = `${users.first_name} ${users.last_name}`;
+
+        const liste = document.getElementById("departMaterielListe");
+        if (!departMateriels.length) {
+          liste.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">Aucun matériel actuellement attribué à cet utilisateur.</p>';
+        } else {
+          liste.innerHTML = departMateriels.map(m => {
+            const accessoires = [
+              { champ: "n_tel", label: "N° Tél", valeur: m.n_tel },
+              { champ: "n_orange", label: "N° Orange", valeur: m.n_orange },
+              { champ: "gsm", label: "GSM", valeur: m.gsm },
+              { champ: "telephone_fixe", label: "Téléphone Fixe", valeur: m.telephone_fixe },
+            ].filter(a => a.valeur);
+            const details = [];
+            if (m.configuration) details.push(m.configuration);
+            if (m.os) details.push("OS: " + m.os);
+            if (m.secteur) details.push("Secteur: " + m.secteur);
+            if (m.numero_identifiant) details.push("N°: " + m.numero_identifiant);
+            return `
+            <div style="background:#f8fafc;border-radius:8px;margin-bottom:0.6rem;padding:0.7rem 0.9rem;">
+              <label style="display:flex;align-items:flex-start;gap:0.6rem;cursor:pointer;">
+                <input type="checkbox" class="depart-mat-checkbox" value="${m.id}" checked style="width:18px;height:18px;margin-top:2px;">
+                <span style="flex:1;">
+                  <div><strong>${m.code_interne}</strong> — ${m.type_poste}${m.marque ? " (" + m.marque + ")" : ""} ${m.nom_materiel ? "· " + m.nom_materiel : ""}</div>
+                  ${details.length ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:0.2rem;">${details.join(" · ")}</div>` : ""}
+                </span>
+              </label>
+              ${accessoires.length ? `
+              <div style="margin:0.5rem 0 0 2.1rem;padding-top:0.5rem;border-top:1px dashed var(--border);display:flex;flex-direction:column;gap:0.4rem;">
+                ${accessoires.map(a => `
+                  <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.82rem;cursor:pointer;">
+                    <input type="checkbox" class="depart-accessoire-checkbox" data-materiel-id="${m.id}" data-champ="${a.champ}" checked style="width:16px;height:16px;">
+                    ${a.label} : <strong>${a.valeur}</strong> — restitué ?
+                  </label>`).join("")}
+              </div>` : ""}
+            </div>`;
+          }).join("");
+        }
+        document.getElementById("departEtape1").style.display = "none";
+        document.getElementById("departEtape2").style.display = "block";
+        document.getElementById("departBtnSuivant").style.display = "none";
+        document.getElementById("departBtnEnregistrer").style.display = "inline-block";
+      }
+
+      async function enregistrerDepart() {
+        const userId = document.getElementById("departUserId").value;
+        const motif = document.getElementById("departMotif").value;
+        const commentaire = document.getElementById("departCommentaire").value.trim();
+        const materiels = departMateriels.map(m => ({
+          materiel_id: m.id,
+          retourne: document.querySelector(`.depart-mat-checkbox[value="${m.id}"]`)?.checked || false,
+        }));
+        document.querySelectorAll('.depart-accessoire-checkbox').forEach(chk => {
+          materiels.push({
+            materiel_id: chk.dataset.materielId,
+            champ_accessoire: chk.dataset.champ,
+            retourne: chk.checked,
+          });
+        });
+        try {
+          await apiCall("/departs/", {
+            method: "POST",
+            body: JSON.stringify({ utilisateur_id: userId, motif, commentaire, materiels }),
+          });
+          closeModal("departModal");
+          alert("Départ enregistré avec succès. Le matériel a été mis à jour dans l'inventaire.");
+          refreshUsersTable();
+        } catch (e) { alert("Erreur : " + (e.message || JSON.stringify(e))); }
+      }
+
+      async function loadDepartsHistorique() {
+        const data = await apiCall("/departs/");
+        renderDepartsTable(data.results || []);
+      }
+
+      function renderDepartsTable(departs) {
+        if (!departs.length) {
+          document.getElementById("departsTable").innerHTML = '<div class="empty-state"><p>Aucun départ enregistré.</p></div>';
+          return;
+        }
+        document.getElementById("departsTable").innerHTML = `
+        <table>
+          <thead><tr><th>Utilisateur</th><th>Motif</th><th>Date</th><th>Matériel restitué</th><th>Commentaire</th><th>Traité par</th></tr></thead>
+          <tbody>
+            ${departs.map(d => `
+              <tr>
+                <td><strong>${d.utilisateur_nom}</strong><br><span style="color:var(--muted);font-size:0.8rem;">@${d.utilisateur_username}</span></td>
+                <td><span class="badge" style="background:${d.motif === 'demission' ? '#eff6ff' : '#fef3c7'};color:${d.motif === 'demission' ? '#2563eb' : '#d97706'};">${d.motif_display}</span></td>
+                <td>${new Date(d.date_depart).toLocaleDateString("fr-FR")}</td>
+                <td>
+                  ${d.materiels.length ? d.materiels.map(m => `
+                    <div style="font-size:0.8rem;margin-bottom:0.2rem;">
+                      ${m.retourne ? '<i class="bi bi-check-circle-fill" style="color:#16a34a;"></i>' : '<i class="bi bi-x-circle-fill" style="color:var(--danger);"></i>'}
+                      ${m.champ_accessoire ? `${m.champ_accessoire_display} (${m.code_interne_snapshot})` : `${m.code_interne_snapshot} (${m.type_poste_snapshot})`}
+                    </div>`).join("") : '<span style="color:var(--muted);">Aucun matériel</span>'}
+                </td>
+                <td>${d.commentaire || "—"}</td>
+                <td>${d.effectue_par_nom || "—"}</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+        initDataTable("departsTable");
+      }
+
+      async function exportDepartsExcel() {
+        const token = localStorage.getItem("access_token");
+        const res = await fetch(`${API}/departs/export/`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!res.ok) { alert("Erreur lors de l'export Excel."); return; }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "historique_departs.xlsx";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      }
+
+      async function loadDepartementsForSelect(selectId, selectedId) {
+        if (!allDepartements.length) {
+          const data = await apiCall("/departements/");
+          allDepartements = data.results || [];
+        }
+        const sel = document.getElementById(selectId);
+        sel.innerHTML = '<option value="">— Aucun —</option>' +
+          allDepartements.map(d => `<option value="${d.id}" ${selectedId === d.id ? "selected" : ""}>${d.nom}</option>`).join("");
+      }
+
+      async function loadResponsablesForSelect(selectId, selectedId, excludeUserId) {
+        const data = await apiCall("/users/?est_responsable=1");
+        let responsables = data.results || [];
+        if (excludeUserId) responsables = responsables.filter(r => r.id !== excludeUserId);
+        const sel = document.getElementById(selectId);
+        sel.innerHTML = '<option value="">— Aucun —</option>' +
+          responsables.map(r => `<option value="${r.id}" ${selectedId === r.id ? "selected" : ""}>${r.first_name} ${r.last_name} (@${r.username})</option>`).join("");
+      }
+
+      function openUserModal() {
+        document.getElementById("newUsername").value = "";
+        document.getElementById("newEmail").value = "";
+        document.getElementById("newFirstName").value = "";
+        document.getElementById("newLastName").value = "";
+        document.getElementById("newRole").value = "employe";
+        document.getElementById("newEstResponsable").checked = false;
+        loadDepartementsForSelect("newDepartement");
+        loadResponsablesForSelect("newResponsable");
+        openModal("userModal");
+      }
+
+      async function createUser() {
+        const departement = document.getElementById("newDepartement").value;
+        const responsable = document.getElementById("newResponsable").value;
+        const dto = {
+          username: document.getElementById("newUsername").value,
+          email: document.getElementById("newEmail").value,
+          first_name: document.getElementById("newFirstName").value,
+          last_name: document.getElementById("newLastName").value,
+          role: document.getElementById("newRole").value,
+          est_responsable: document.getElementById("newEstResponsable").checked,
+        };
+
+        if (departement) dto.departement = departement;
+        if (responsable) dto.responsable = responsable;
+        try {
+          await apiCall("/users/", {
+            method: "POST",
+            body: JSON.stringify(dto),
+          });
+          closeModal("userModal");
+          loadUsers();
+          alert("Utilisateur créé. Ses identifiants lui ont été envoyés par email.");
+        } catch (e) {
+          alert("Erreur : " + (e.message || JSON.stringify(e)));
+        }
+      }
+
+      async function deleteUser(id) {
+        if (!confirm("Supprimer cet utilisateur ?")) return;
+        await apiCall(`/users/${id}/`, { method: "DELETE" });
+        loadUsers();
+      }
+
+      async function editUser(u) {
+        document.getElementById("editUserId").value = u.id;
+        document.getElementById("editUsername").value = u.username;
+        document.getElementById("editEmail").value = u.email;
+        document.getElementById("editFirstName").value = u.first_name || "";
+        document.getElementById("editLastName").value = u.last_name || "";
+        document.getElementById("editTelephone").value = u.telephone || "";
+        document.getElementById("editRole").value = u.role;
+        document.getElementById("editIsActive").value = String(u.is_active);
+        document.getElementById("editEstResponsable").checked = !!u.est_responsable;
+        await loadDepartementsForSelect("editDepartement", u.departement ? u.departement.id : null);
+        await loadResponsablesForSelect("editResponsable", u.responsable || null, u.id);
+        openModal("editUserModal");
+      }
+
+      async function saveUserEdit() {
+        const id = document.getElementById("editUserId").value;
+        const departement = document.getElementById("editDepartement").value;
+        const responsable = document.getElementById("editResponsable").value;
+        const dto = {
+          username: document.getElementById("editUsername").value.trim(),
+          email: document.getElementById("editEmail").value.trim(),
+          first_name: document.getElementById("editFirstName").value.trim(),
+          last_name: document.getElementById("editLastName").value.trim(),
+          telephone: document.getElementById("editTelephone").value.trim(),
+          role: document.getElementById("editRole").value,
+          departement_id: departement || null,
+          is_active: document.getElementById("editIsActive").value === "true",
+          est_responsable: document.getElementById("editEstResponsable").checked,
+          responsable_id: responsable || null,
+        };
+        try {
+          await apiCall(`/users/${id}/`, { method: "PATCH", body: JSON.stringify(dto) });
+          closeModal("editUserModal");
+          loadUsers();
+        } catch (e) {
+          alert("Erreur : " + (e.message || JSON.stringify(e)));
+        }
+      }
+
+      async function loadDepartements() {
+        const data = await apiCall("/departements/");
+        allDepartements = data.results || [];
+        if (!allDepartements.length) {
+          document.getElementById("departementsTable").innerHTML = '<div class="empty-state"><p>Aucun département.</p></div>';
+          return;
+        }
+        document.getElementById("departementsTable").innerHTML = `
+        <table>
+          <thead><tr><th>#</th><th>Nom</th><th>Téléphone local</th><th>Membres</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${allDepartements.map(d => `
+              <tr>
+                <td>${d.id}</td>
+                <td><strong>${d.nom}</strong></td>
+                <td>${d.telephone_local || "—"}</td>
+                <td><span class="badge badge-blue">${d.nb_membres}</span></td>
+                <td style="display:flex;gap:0.5rem;">
+                  <button class="btn btn-sm btn-secondary" onclick='openDepartementModal(${JSON.stringify(d).replace(/'/g, "&#39;")})'><i class="bi bi-pencil"></i></button>
+                  <button class="btn btn-sm btn-danger" onclick="deleteDepartement(${d.id})"><i class="bi bi-trash"></i></button>
+                </td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+        initDataTable("departementsTable", { columnDefs: [{ orderable: false, targets: -1 }] });
+      }
+
+      function openDepartementModal(d) {
+        document.getElementById("departementModalTitle").textContent = d ? "Modifier le département" : "Nouveau département";
+        document.getElementById("depId").value = d ? d.id : "";
+        document.getElementById("depNom").value = d ? d.nom : "";
+        document.getElementById("depTelephone").value = d ? (d.telephone_local || "") : "";
+        document.getElementById("depDescription").value = d ? (d.description || "") : "";
+        openModal("departementModal");
+      }
+
+      async function saveDepartement() {
+        const id = document.getElementById("depId").value;
+        const nom = document.getElementById("depNom").value.trim();
+        const telephone_local = document.getElementById("depTelephone").value.trim();
+        const description = document.getElementById("depDescription").value.trim();
+        if (!nom) return alert("Le nom est obligatoire.");
+        try {
+          if (id) {
+            await apiCall(`/departements/${id}/`, { method: "PATCH", body: JSON.stringify({ nom, telephone_local, description }) });
+          } else {
+            await apiCall("/departements/", { method: "POST", body: JSON.stringify({ nom, telephone_local, description }) });
+          }
+          closeModal("departementModal");
+          loadDepartements();
+        } catch (e) { alert("Erreur : " + (e.message || JSON.stringify(e))); }
+      }
+
+      async function deleteDepartement(id) {
+        if (!confirm("Supprimer ce département ?")) return;
+        try {
+          await apiCall(`/departements/${id}/`, { method: "DELETE" });
+          loadDepartements();
+        } catch (e) { alert("Erreur : " + (e.message || JSON.stringify(e))); }
+      }
+
+      async function loadCategories() {
+        const data = await apiCall("/categories/");
+        const cats = data.results || [];
+        document.getElementById("categoriesTable").innerHTML = `
+        <table>
+          <thead><tr><th>#</th><th>Nom</th><th>Description</th><th>Nb Tickets</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${cats
+              .map(
+                (c) => `
+              <tr>
+                <td>${c.id}</td>
+                <td><strong>${c.nom}</strong></td>
+                <td>${c.description || "—"}</td>
+                <td><span class="badge badge-blue">${c.tickets_count}</span></td>
+                <td style="display:flex;gap:0.5rem;">
+                  <button class="btn btn-sm btn-secondary" onclick="openUpdateCatModal(${c.id},\`${c.nom}\`,\`${c.description || ""}\`)">Modifier</button>
+                  <button class="btn btn-sm btn-danger" onclick="deleteCat(${c.id})">Supprimer</button>
+                </td>
+              </tr>`,
+              )
+              .join("")}
+          </tbody>
+        </table>`;
+        initDataTable("categoriesTable", { columnDefs: [{ orderable: false, targets: -1 }] });
+      }
+
+      function openCategoryModal() {
+        document.getElementById("catNom").value = "";
+        document.getElementById("catDescription").value = "";
+        openModal("categoryModal");
+      }
+
+      async function createCategorie() {
+        const nom = document.getElementById("catNom").value;
+        const description = document.getElementById("catDescription").value;
+        if (!nom) return alert("Nom requis.");
+        await apiCall("/categories/", {
+          method: "POST",
+          body: JSON.stringify({ nom, description }),
+        });
+        document.getElementById("catNom").value = "";
+        document.getElementById("catDescription").value = "";
+        closeModal("categoryModal");
+        loadCategories();
+      }
+
+      async function deleteCat(id) {
+        if (!confirm("Supprimer cette catégorie ?")) return;
+        await apiCall(`/categories/${id}/`, { method: "DELETE" });
+        loadCategories();
+      }
+
+      function openUpdateCatModal(id, nom, description) {
+        document.getElementById("updateCatId").value = id;
+        document.getElementById("updateCatNom").value = nom;
+        document.getElementById("updateCatDescription").value = description;
+        openModal("updateCategoryModal");
+      }
+
+      async function updateCategorie() {
+        const id = document.getElementById("updateCatId").value;
+        const nom = document.getElementById("updateCatNom").value.trim();
+        const description = document
+          .getElementById("updateCatDescription")
+          .value.trim();
+        if (!nom) {
+          alert("Le nom est obligatoire !");
+          return;
+        }
+        try {
+          await apiCall(`/categories/${id}/`, {
+            method: "PATCH",
+            body: JSON.stringify({ nom, description }),
+          });
+          closeModal("updateCategoryModal");
+          loadCategories();
+          alert("Catégorie modifiée avec succès !");
+        } catch (e) {
+          alert("Erreur : " + e.message);
+        }
+      }
+
+      const TYPE_POSTE_LABELS = {
+        pc_portable: "PC Portable", unite_centrale: "Unité Centrale", ecran: "Écran",
+        onduleur: "Onduleur", imprimante: "Imprimante", scanner: "Scanner",
+        telephone: "Téléphone", autre: "Autre",
+      };
+      const OS_LABELS = {
+        windows_11: "Windows 11", windows_10: "Windows 10", windows_7: "Windows 7",
+        linux: "Linux", autre: "Autre",
+      };
+      const ETAT_BADGES = {
+        disponible: { label: "Disponible", color: "#16a34a", bg: "#f0fdf4" },
+        attribue: { label: "Attribué", color: "#2563eb", bg: "#eff6ff" },
+        en_reparation: { label: "En réparation", color: "#d97706", bg: "#fffbeb" },
+        hors_service: { label: "Hors service", color: "#dc2626", bg: "#fef2f2" },
+      };
+
+      let invPage = 1;
+      let invOrdering = "-created_at";
+      let allUsersForSelect = [];
+
+      function badgeEtat(etat) {
+        const e = ETAT_BADGES[etat] || { label: etat, color: "#555", bg: "#f2f2f2" };
+        return `<span class="badge" style="background:${e.bg};color:${e.color};">● ${e.label}</span>`;
+      }
+
+      function buildInventaireQuery() {
+        const params = new URLSearchParams();
+        const search = document.getElementById("invSearch").value.trim();
+        if (search) params.set("search", search);
+        const dep = document.getElementById("filterDepartement")?.value;
+        const tp = document.getElementById("filterTypePoste")?.value;
+        const os = document.getElementById("filterOs")?.value;
+        const etat = document.getElementById("filterEtat")?.value;
+        const marque = document.getElementById("filterMarque")?.value.trim();
+        const responsable = document.getElementById("filterResponsable")?.value;
+        const origine = document.getElementById("filterOrigine")?.value;
+        if (origine) params.set("origine", origine);
+        if (dep) params.set("departement", dep);
+        if (tp) params.set("type_poste", tp);
+        if (os) params.set("os", os);
+        if (etat) params.set("etat", etat);
+        if (marque) params.set("marque", marque);
+        if (responsable) params.set("responsable", responsable);
+        return params.toString();
+      }
+
+      async function loadInventaire() {
+        await loadDepartementsForSelect("filterDepartement");
+        await loadTypesPosteForFilterSelect();
+        await loadOsForFilterSelect();
+        await loadResponsablesForSelect("filterResponsable");
+        await refreshInventaireTable();
+      }
+
+      async function loadTypesPosteForFilterSelect() {
+        const data = await apiCall("/types-poste/");
+        allTypesPoste = data.results || [];
+        document.getElementById("filterTypePoste").innerHTML = '<option value="">Tous</option>' +
+          allTypesPoste.map(t => `<option value="${t.nom}">${t.nom}</option>`).join("");
+      }
+
+      async function loadOsForFilterSelect() {
+        const data = await apiCall("/systemes-exploitation/");
+        allSystemesOs = data.results || [];
+        document.getElementById("filterOs").innerHTML = '<option value="">Tous</option>' +
+          allSystemesOs.map(o => `<option value="${o.nom}">${o.nom}</option>`).join("");
+      }
+
+      let allInventaireGroupe = [];
+
+      async function refreshInventaireTable() {
+        const query = buildInventaireQuery();
+        allInventaireGroupe = await apiCall(`/users/avec-materiels/?${query}`);
+        renderInventaireTable(allInventaireGroupe);
+        updateFilterBadge();
+      }
+
+      function filterInventaire() { refreshInventaireTable(); }
+      function applyInventaireFilters() { refreshInventaireTable(); }
+      function resetInventaireFilters() {
+        document.getElementById("filterDepartement").value = "";
+        document.getElementById("filterTypePoste").value = "";
+        document.getElementById("filterOs").value = "";
+        document.getElementById("filterEtat").value = "";
+        document.getElementById("filterMarque").value = "";
+        document.getElementById("filterResponsable").value = "";
+        document.getElementById("filterOrigine").value = "";
+        refreshInventaireTable();
+      }
+      function toggleInventaireFilters() {
+        const panel = document.getElementById("invFilterPanel");
+        panel.style.display = panel.style.display === "none" ? "block" : "none";
+      }
+      function updateFilterBadge() {
+        const active = ["filterDepartement","filterTypePoste","filterOs","filterEtat","filterResponsable","filterOrigine"]
+          .filter(id => document.getElementById(id).value).length
+          + (document.getElementById("filterMarque").value.trim() ? 1 : 0);
+        const badge = document.getElementById("invFilterBadge");
+        if (active > 0) { badge.style.display = "inline"; badge.textContent = active; }
+        else { badge.style.display = "none"; }
+      }
+
+      function renderInventaireTable(items) {
+        if (!items.length) {
+          document.getElementById("inventaireTable").innerHTML = '<div class="empty-state"><p>Aucun utilisateur avec du matériel attribué.</p></div>';
+          return;
+        }
+        document.getElementById("inventaireTable").innerHTML = `
+        <table>
+          <thead><tr><th style="width:30px;"></th><th>Utilisateur</th><th>Département</th><th>Rôle</th><th>Nombre de matériels</th></tr></thead>
+          <tbody>
+            ${items.map(u => `
+              <tr style="cursor:pointer;" onclick="toggleMaterielsUtilisateur(${u.id})">
+                <td><i class="bi bi-chevron-right" id="chevron-${u.id}" style="transition:transform 0.15s;"></i></td>
+                <td><strong>${u.nom_complet}</strong><br><span style="color:var(--muted);font-size:0.8rem;">@${u.username}</span></td>
+                <td>${u.departement ? u.departement.nom : "—"}</td>
+                <td><span class="badge badge-blue">${u.role}</span></td>
+                <td><span class="badge" style="background:#eef2ff;color:#4f46e5;font-size:0.85rem;">${u.nombre_materiels}</span></td>
+              </tr>
+              <tr id="row-detail-${u.id}" style="display:none;">
+                <td colspan="5" style="padding:0;background:#f8fafc;">
+                  <div id="detail-content-${u.id}" style="padding:1rem 1.5rem;">
+                    <div class="loading"><div class="spinner"></div></div>
+                  </div>
+                </td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+      }
+
+      const materielsUtilisateurCache = {};
+
+      async function toggleMaterielsUtilisateur(userId) {
+        const row = document.getElementById(`row-detail-${userId}`);
+        const chevron = document.getElementById(`chevron-${userId}`);
+        const estOuvert = row.style.display !== "none";
+        if (estOuvert) {
+          row.style.display = "none";
+          chevron.style.transform = "rotate(0deg)";
+          return;
+        }
+        // Ferme les autres lignes ouvertes pour garder l'affichage clair.
+        document.querySelectorAll('[id^="row-detail-"]').forEach(r => { if (r.id !== `row-detail-${userId}`) r.style.display = "none"; });
+        document.querySelectorAll('[id^="chevron-"]').forEach(c => { if (c.id !== `chevron-${userId}`) c.style.transform = "rotate(0deg)"; });
+
+        row.style.display = "table-row";
+        chevron.style.transform = "rotate(90deg)";
+
+        materielsUtilisateurCache[userId] = await apiCall(`/users/${userId}/materiels-actifs/`);
+        const materiels = materielsUtilisateurCache[userId];
+        const content = document.getElementById(`detail-content-${userId}`);
+        if (!materiels.length) {
+          content.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;margin:0;">Aucun matériel attribué.</p>';
+          return;
+        }
+        content.innerHTML = `
+        <table style="background:#fff;border-radius:8px;overflow:hidden;">
+          <thead><tr>
+            <th>Code Interne</th><th>Type de Poste</th><th>Marque</th><th>Configuration</th><th>OS</th>
+            <th>Logiciels</th><th>Fournisseur</th><th>Nom Matériel</th><th>Date d'achat</th><th>Contrat</th>
+            <th>Garantie</th><th>N° Tél</th><th>N° Orange</th><th>GSM</th><th>Téléphone Fixe</th>
+            <th>N° / Identifiant</th><th>Secteur</th><th>État</th><th>Origine</th><th>Actions</th>
+          </tr></thead>
+          <tbody>
+            ${materiels.map(m => `
+              <tr>
+                <td><strong>${m.code_interne}</strong></td>
+                <td>${m.type_poste}</td>
+                <td>${m.marque || "—"}</td>
+                <td>${m.configuration || "—"}</td>
+                <td>${m.os || "—"}</td>
+                <td style="max-width:140px;white-space:normal;">${m.logiciels || "—"}</td>
+                <td>${m.fournisseur || "—"}</td>
+                <td>${m.nom_materiel || "—"}</td>
+                <td>${m.date_achat ? new Date(m.date_achat).toLocaleDateString("fr-FR") : "—"}</td>
+                <td>${m.contrat || "—"}</td>
+                <td>${m.garantie || "—"}</td>
+                <td>${m.n_tel || "—"}</td>
+                <td>${m.n_orange || "—"}</td>
+                <td>${m.gsm || "—"}</td>
+                <td>${m.telephone_fixe || "—"}</td>
+                <td>${m.numero_identifiant || "—"}</td>
+                <td>${m.secteur || "—"}</td>
+                <td>${badgeEtat(m.etat)}</td>
+                <td>${m.origine_display || "—"}</td>
+                <td style="display:flex;gap:0.3rem;">
+                  <button class="btn btn-sm btn-secondary" title="Modifier" onclick='event.stopPropagation(); openMaterielModal(${JSON.stringify(m).replace(/'/g, "&#39;")})'><i class="bi bi-pencil"></i></button>
+                  <button class="btn btn-sm" style="background:#7c3aed;color:#fff;" title="Transférer" onclick='event.stopPropagation(); ouvrirTransfertModal(${JSON.stringify(m).replace(/'/g, "&#39;")})'><i class="bi bi-arrow-left-right"></i></button>
+                  <button class="btn btn-sm btn-danger" title="Supprimer" onclick='event.stopPropagation(); deleteMateriel(${m.id})'><i class="bi bi-trash"></i></button>
+                </td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+      }
+      let allTypesPoste = [];
+      let allSystemesOs = [];
+
+      async function loadTypesPosteForSelect(selectId, selectedValue) {
+        const data = await apiCall("/types-poste/");
+        allTypesPoste = data.results || [];
+        const sel = document.getElementById(selectId);
+        sel.innerHTML = allTypesPoste
+          .map(t => `<option value="${t.nom}" ${selectedValue === t.nom ? "selected" : ""}>${t.nom}</option>`)
+          .join("") || '<option value="">Aucun type — ajoutez-en un avec le bouton +</option>';
+      }
+
+      async function loadOsForSelect(selectId, selectedValue) {
+        const data = await apiCall("/systemes-exploitation/");
+        allSystemesOs = data.results || [];
+        const sel = document.getElementById(selectId);
+        const placeholder = '<option value="">— Non applicable —</option>';
+        sel.innerHTML = placeholder + allSystemesOs
+          .map(o => `<option value="${o.nom}" ${selectedValue === o.nom ? "selected" : ""}>${o.nom}</option>`)
+          .join("");
+      }
+
+      async function ajouterTypePoste() {
+        const nom = prompt("Nom du nouveau type de poste (ex: Tablette) :");
+        if (!nom || !nom.trim()) return;
+        try {
+          await apiCall("/types-poste/", { method: "POST", body: JSON.stringify({ nom: nom.trim() }) });
+          await loadTypesPosteForSelect("matTypePoste", nom.trim());
+        } catch (e) { alert("Erreur : " + (e.message || JSON.stringify(e))); }
+      }
+
+      async function ajouterOs() {
+        const nom = prompt("Nom du nouveau système d'exploitation (ex: macOS) :");
+        if (!nom || !nom.trim()) return;
+        try {
+          await apiCall("/systemes-exploitation/", { method: "POST", body: JSON.stringify({ nom: nom.trim() }) });
+          await loadOsForSelect("matOs", nom.trim());
+        } catch (e) { alert("Erreur : " + (e.message || JSON.stringify(e))); }
+      }
+
+      async function ajouterTypePosteGroupe(id) {
+        const nom = prompt("Nom du nouveau type de poste (ex: Tablette) :");
+        if (!nom || !nom.trim()) return;
+        try {
+          await apiCall("/types-poste/", { method: "POST", body: JSON.stringify({ nom: nom.trim() }) });
+          await loadTypesPosteForSelect(`grpType${id}`, nom.trim());
+        } catch (e) { alert("Erreur : " + (e.message || JSON.stringify(e))); }
+      }
+
+      async function ajouterOsGroupe(id) {
+        const nom = prompt("Nom du nouveau système d'exploitation (ex: macOS) :");
+        if (!nom || !nom.trim()) return;
+        try {
+          await apiCall("/systemes-exploitation/", { method: "POST", body: JSON.stringify({ nom: nom.trim() }) });
+          await loadOsForSelect(`grpOs${id}`, nom.trim());
+        } catch (e) { alert("Erreur : " + (e.message || JSON.stringify(e))); }
+      }
+
+      async function loadUsersForSelect(selectId, selectedId) {
+        if (!allUsersForSelect.length) {
+          const data = await apiCall("/users/");
+          allUsersForSelect = data.results || [];
+        }
+        const sel = document.getElementById(selectId);
+        const placeholder = sel.querySelector("option[value='']")?.outerHTML || '<option value="">— Non attribué —</option>';
+        sel.innerHTML = placeholder + allUsersForSelect
+          .map(u => `<option value="${u.id}" ${selectedId === u.id ? "selected" : ""}>${u.first_name} ${u.last_name} (@${u.username})</option>`)
+          .join("");
+      }
+
+      let allGroupesForSelect = [];
+
+      async function loadResponsableGroupesForSelect(selectId, selectedId) {
+        const data = await apiCall("/users/?groupes=1");
+        allGroupesForSelect = data.results || [];
+        const sel = document.getElementById(selectId);
+        sel.innerHTML = '<option value="">— Non attribué —</option>' +
+          allGroupesForSelect
+            .map(u => `<option value="${u.id}" ${selectedId === u.id ? "selected" : ""}>${u.first_name} ${u.last_name}${u.est_responsable ? " (Responsable)" : ""}</option>`)
+            .join("");
+      }
+
+      async function buildUtilisateurOptionsForGroupeGeneric(selectId, groupeId, selectedUtilisateurId) {
+        const sel = document.getElementById(selectId);
+        if (!groupeId) {
+          sel.innerHTML = '<option value="">— Non attribué —</option>';
+          return;
+        }
+        const groupe = allGroupesForSelect.find(u => u.id === Number(groupeId));
+        const equipe = await apiCall(`/users/${groupeId}/equipe/`);
+        const options = [];
+        if (groupe) options.push(groupe);
+        options.push(...equipe.filter(m => !groupe || m.id !== groupe.id));
+        sel.innerHTML = '<option value="">— Non attribué —</option>' +
+          options.map(u => `<option value="${u.id}" ${Number(selectedUtilisateurId) === u.id ? "selected" : ""}>${u.first_name} ${u.last_name} (@${u.username})</option>`).join("");
+      }
+
+      async function buildUtilisateurOptionsForGroupe(groupeId, selectedUtilisateurId) {
+        await buildUtilisateurOptionsForGroupeGeneric("matUtilisateur", groupeId, selectedUtilisateurId);
+      }
+
+      async function onMatResponsableGroupeChange() {
+        const groupeId = document.getElementById("matResponsableGroupe").value;
+        await buildUtilisateurOptionsForGroupe(groupeId, null);
+      }
+
+      async function openMaterielModal(m) {
+        document.getElementById("materielModalTitle").textContent = m ? "Modifier le matériel" : "Nouveau matériel";
+        document.getElementById("matId").value = m ? m.id : "";
+        document.getElementById("matCodeInterne").value = m ? m.code_interne : "";
+        document.getElementById("matMarque").value = m ? (m.marque || "") : "";
+        document.getElementById("matConfiguration").value = m ? (m.configuration || "") : "";
+        document.getElementById("matLogiciels").value = m ? (m.logiciels || "") : "";
+        document.getElementById("matFournisseur").value = m ? (m.fournisseur || "") : "";
+        document.getElementById("matNomMateriel").value = m ? (m.nom_materiel || "") : "";
+        document.getElementById("matDateAchat").value = m ? (m.date_achat || "") : "";
+        document.getElementById("matContrat").value = m ? (m.contrat || "") : "";
+        document.getElementById("matGarantie").value = m ? (m.garantie || "") : "";
+        document.getElementById("matNTel").value = m ? (m.n_tel || "") : "";
+        document.getElementById("matNOrange").value = m ? (m.n_orange || "") : "";
+        document.getElementById("matGsm").value = m ? (m.gsm || "") : "";
+        document.getElementById("matTelephoneFixe").value = m ? (m.telephone_fixe || "") : "";
+        document.getElementById("matPucePresente").checked = m ? !!m.puce_presente : true;
+        document.getElementById("matModemFonctionnel").checked = m ? !!m.modem_fonctionnel : true;
+        document.getElementById("matPcFonctionnel").checked = m ? !!m.pc_fonctionnel : true;
+        document.getElementById("matNumeroIdentifiant").value = m ? (m.numero_identifiant || "") : "";
+        document.getElementById("matSecteur").value = m ? (m.secteur || "") : "";
+        document.getElementById("matEtat").value = m ? m.etat : "disponible";
+        document.getElementById("matOrigine").value = m ? (m.origine || "") : "";
+        await loadDepartementsForSelect("matDepartement", m && m.departement ? m.departement.id : null);
+        await loadTypesPosteForSelect("matTypePoste", m ? m.type_poste : null);
+        await loadOsForSelect("matOs", m ? m.os : null);
+        if (m && m.utilisateur) {
+          const fullUser = await apiCall(`/users/${m.utilisateur.id}/`);
+          const groupeId = fullUser.responsable || fullUser.id;
+          await loadResponsableGroupesForSelect("matResponsableGroupe", groupeId);
+          await buildUtilisateurOptionsForGroupe(groupeId, m.utilisateur.id);
+        } else {
+          await loadResponsableGroupesForSelect("matResponsableGroupe");
+          document.getElementById("matResponsableGroupe").value = "";
+          await buildUtilisateurOptionsForGroupe(null, null);
+        }
+        openModal("materielModal");
+      }
+
+      async function saveMateriel() {
+        const id = document.getElementById("matId").value;
+        const codeInterne = document.getElementById("matCodeInterne").value.trim();
+        if (!codeInterne) return alert("Code Interne est obligatoire.");
+        const departement = document.getElementById("matDepartement").value;
+        const utilisateur = document.getElementById("matUtilisateur").value;
+        const dto = {
+          code_interne: codeInterne,
+          type_poste: document.getElementById("matTypePoste").value,
+          marque: document.getElementById("matMarque").value.trim(),
+          configuration: document.getElementById("matConfiguration").value.trim(),
+          os: document.getElementById("matOs").value,
+          logiciels: document.getElementById("matLogiciels").value.trim(),
+          fournisseur: document.getElementById("matFournisseur").value.trim(),
+          nom_materiel: document.getElementById("matNomMateriel").value.trim(),
+          date_achat: document.getElementById("matDateAchat").value || null,
+          contrat: document.getElementById("matContrat").value.trim(),
+          garantie: document.getElementById("matGarantie").value.trim(),
+          n_tel: document.getElementById("matNTel").value.trim(),
+          n_orange: document.getElementById("matNOrange").value.trim(),
+          gsm: document.getElementById("matGsm").value.trim(),
+          telephone_fixe: document.getElementById("matTelephoneFixe").value.trim(),
+          puce_presente: document.getElementById("matPucePresente").checked,
+          modem_fonctionnel: document.getElementById("matModemFonctionnel").checked,
+          pc_fonctionnel: document.getElementById("matPcFonctionnel").checked,
+          numero_identifiant: document.getElementById("matNumeroIdentifiant").value.trim(),
+          secteur: document.getElementById("matSecteur").value.trim(),
+          etat: document.getElementById("matEtat").value,
+          origine: document.getElementById("matOrigine").value || null,
+          departement_id: departement || null,
+          utilisateur_id: utilisateur || null,
+        };
+        try {
+          if (id) {
+            await apiCall(`/materiels/${id}/`, { method: "PATCH", body: JSON.stringify(dto) });
+          } else {
+            await apiCall("/materiels/", { method: "POST", body: JSON.stringify(dto) });
+          }
+          closeModal("materielModal");
+          refreshInventaireTable(invPage);
+        } catch (e) { alert("Erreur : " + (e.message || JSON.stringify(e))); }
+      }
+
+      async function deleteMateriel(id) {
+        if (!confirm("Supprimer ce matériel de l'inventaire ?")) return;
+        try {
+          await apiCall(`/materiels/${id}/`, { method: "DELETE" });
+          delete materielsUtilisateurCache[Object.keys(materielsUtilisateurCache).find(uid => materielsUtilisateurCache[uid]?.some(m => m.id === id))];
+          await refreshInventaireTable();
+        } catch (e) { alert("Erreur : " + (e.message || JSON.stringify(e))); }
+      }
+
+      let allMaintenance = [];
+
+      let allStockDisponible = [];
+      // ─── AJOUTER PLUSIEURS MATERIELS (formulaire groupé) ─────────────
+      let grpLigneCompteur = 0;
+
+      async function ouvrirAjoutGroupeModal() {
+        document.getElementById("grpMaterielsListe").innerHTML = "";
+        grpLigneCompteur = 0;
+        await loadResponsableGroupesForSelect("grpResponsableGroupe");
+        document.getElementById("grpResponsableGroupe").value = "";
+        await buildUtilisateurOptionsForGroupeGeneric("grpUtilisateur", null, null);
+        await loadDepartementsForSelect("grpDepartement");
+        await ajouterLigneGroupe();
+        await ajouterLigneGroupe();
+        openModal("ajoutGroupeModal");
+      }
+
+      async function onGrpResponsableGroupeChange() {
+        const groupeId = document.getElementById("grpResponsableGroupe").value;
+        await buildUtilisateurOptionsForGroupeGeneric("grpUtilisateur", groupeId, null);
+      }
+
+      async function ajouterLigneGroupe() {
+        grpLigneCompteur++;
+        const id = grpLigneCompteur;
+        const div = document.createElement("div");
+        div.id = `grpLigne${id}`;
+        div.style.cssText = "border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:1rem;background:#f8fafc;";
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+            <strong style="font-size:0.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.03em;">Matériel</strong>
+            <button type="button" class="btn btn-sm btn-danger" onclick="document.getElementById('grpLigne${id}').remove()"><i class="bi bi-trash"></i>&nbsp;Supprimer</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:0.6rem;margin-bottom:0.6rem;">
+            <div class="form-group" style="margin:0;"><label>Type de Poste *</label>
+              <div style="display:flex;gap:0.3rem;">
+                <select id="grpType${id}" style="width:100%;"></select>
+                <button type="button" class="btn btn-sm btn-secondary" title="Ajouter un type de poste" onclick="ajouterTypePosteGroupe(${id})"><i class="bi bi-plus-lg"></i></button>
+              </div>
+            </div>
+            <div class="form-group" style="margin:0;"><label>Code Interne *</label><input type="text" id="grpCode${id}" placeholder="Ex: PC-001" style="width:100%;"></div>
+            <div class="form-group" style="margin:0;"><label>Marque</label><input type="text" id="grpMarque${id}" style="width:100%;"></div>
+            <div class="form-group" style="margin:0;"><label>Configuration</label><input type="text" id="grpConfig${id}" style="width:100%;"></div>
+            <div class="form-group" style="margin:0;"><label>OS</label>
+              <div style="display:flex;gap:0.3rem;">
+                <select id="grpOs${id}" style="width:100%;"></select>
+                <button type="button" class="btn btn-sm btn-secondary" title="Ajouter un système d'exploitation" onclick="ajouterOsGroupe(${id})"><i class="bi bi-plus-lg"></i></button>
+              </div>
+            </div>
+            <div class="form-group" style="margin:0;"><label>Nom Matériel</label><input type="text" id="grpNom${id}" style="width:100%;"></div>
+            <div class="form-group" style="margin:0;"><label>Fournisseur</label><input type="text" id="grpFournisseur${id}" style="width:100%;"></div>
+            <div class="form-group" style="margin:0;"><label>Date d'achat</label><input type="date" id="grpDateAchat${id}" style="width:100%;"></div>
+            <div class="form-group" style="margin:0;"><label>Contrat</label><input type="text" id="grpContrat${id}" style="width:100%;"></div>
+            <div class="form-group" style="margin:0;"><label>Garantie</label><input type="text" id="grpGarantie${id}" placeholder="Ex: 2 ans" style="width:100%;"></div>
+            <div class="form-group" style="margin:0;"><label>N° / Identifiant</label><input type="text" id="grpNumId${id}" placeholder="N° ligne, IMEI, ICCID..." style="width:100%;"></div>
+            <div class="form-group" style="margin:0;"><label>Secteur</label><input type="text" id="grpSecteur${id}" style="width:100%;"></div>
+            <div class="form-group" style="margin:0;"><label>État</label>
+              <select id="grpEtat${id}" style="width:100%;">
+                <option value="">— Auto (Attribué/Disponible) —</option>
+                <option value="disponible">Disponible</option>
+                <option value="attribue">Attribué</option>
+                <option value="en_reparation">En réparation</option>
+                <option value="hors_service">Hors service</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;"><label>Origine</label>
+              <select id="grpOrigine${id}" style="width:100%;">
+                <option value="">— Non spécifié —</option>
+                <option value="neuf">Neuf</option>
+                <option value="occasion">Occasion</option>
+                <option value="premiere_main">Première main</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin:0 0 0.75rem 0;">
+            <label>Logiciels</label>
+            <input type="text" id="grpLogiciels${id}" placeholder="Ex: Office, AutoCAD..." style="width:100%;">
+          </div>
+          <hr style="border:none;border-top:1px dashed var(--border);margin:0.75rem 0;">
+          <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:0.75rem;">
+            <div>
+              <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.85rem;cursor:pointer;">
+                <input type="checkbox" id="grpChkNTel${id}" onchange="toggleAccessoireGroupe(${id}, 'NTel')"> N° Tél
+              </label>
+              <input type="text" id="grpNTel${id}" placeholder="N° Téléphone" style="width:100%;margin-top:0.35rem;display:none;">
+            </div>
+            <div>
+              <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.85rem;cursor:pointer;">
+                <input type="checkbox" id="grpChkNOrange${id}" onchange="toggleAccessoireGroupe(${id}, 'NOrange')"> N° Orange
+              </label>
+              <input type="text" id="grpNOrange${id}" placeholder="N° Orange" style="width:100%;margin-top:0.35rem;display:none;">
+            </div>
+            <div>
+              <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.85rem;cursor:pointer;">
+                <input type="checkbox" id="grpChkGsm${id}" onchange="toggleAccessoireGroupe(${id}, 'Gsm')"> GSM
+              </label>
+              <input type="text" id="grpGsm${id}" placeholder="Ex: 06XXXXXXXX" style="width:100%;margin-top:0.35rem;display:none;">
+            </div>
+            <div>
+              <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.85rem;cursor:pointer;">
+                <input type="checkbox" id="grpChkTelFixe${id}" onchange="toggleAccessoireGroupe(${id}, 'TelFixe')"> Téléphone Fixe
+              </label>
+              <input type="text" id="grpTelFixe${id}" placeholder="Ex: 05XXXXXXXX" style="width:100%;margin-top:0.35rem;display:none;">
+            </div>
+          </div>
+        `;
+        document.getElementById("grpMaterielsListe").appendChild(div);
+        await loadTypesPosteForSelect(`grpType${id}`);
+        await loadOsForSelect(`grpOs${id}`);
+      }
+
+      function toggleAccessoireGroupe(id, champ) {
+        const checkbox = document.getElementById(`grpChk${champ}${id}`);
+        const input = document.getElementById(`grp${champ}${id}`);
+        if (checkbox.checked) {
+          input.style.display = "block";
+          input.focus();
+        } else {
+          input.style.display = "none";
+          input.value = "";
+        }
+      }
+
+      async function enregistrerAjoutGroupe() {
+        const lignes = document.querySelectorAll('#grpMaterielsListe > div');
+        const materiels = [];
+        for (const ligne of lignes) {
+          const id = ligne.id.replace("grpLigne", "");
+          const code_interne = document.getElementById(`grpCode${id}`).value.trim();
+          if (!code_interne) continue;
+          materiels.push({
+            type_poste: document.getElementById(`grpType${id}`).value,
+            code_interne,
+            marque: document.getElementById(`grpMarque${id}`).value.trim(),
+            configuration: document.getElementById(`grpConfig${id}`).value.trim(),
+            os: document.getElementById(`grpOs${id}`).value,
+            nom_materiel: document.getElementById(`grpNom${id}`).value.trim(),
+            fournisseur: document.getElementById(`grpFournisseur${id}`).value.trim(),
+            date_achat: document.getElementById(`grpDateAchat${id}`).value || null,
+            contrat: document.getElementById(`grpContrat${id}`).value.trim(),
+            garantie: document.getElementById(`grpGarantie${id}`).value.trim(),
+            numero_identifiant: document.getElementById(`grpNumId${id}`).value.trim(),
+            secteur: document.getElementById(`grpSecteur${id}`).value.trim(),
+            etat: document.getElementById(`grpEtat${id}`).value || null,
+            origine: document.getElementById(`grpOrigine${id}`).value || null,
+            logiciels: document.getElementById(`grpLogiciels${id}`).value.trim(),
+            n_tel: document.getElementById(`grpChkNTel${id}`).checked ? document.getElementById(`grpNTel${id}`).value.trim() : "",
+            n_orange: document.getElementById(`grpChkNOrange${id}`).checked ? document.getElementById(`grpNOrange${id}`).value.trim() : "",
+            gsm: document.getElementById(`grpChkGsm${id}`).checked ? document.getElementById(`grpGsm${id}`).value.trim() : "",
+            telephone_fixe: document.getElementById(`grpChkTelFixe${id}`).checked ? document.getElementById(`grpTelFixe${id}`).value.trim() : "",
+          });
+        }
+        if (!materiels.length) return alert("Ajoutez au moins un matériel avec un Code Interne.");
+
+        const utilisateur_id = document.getElementById("grpUtilisateur").value || null;
+        const departement_id = document.getElementById("grpDepartement").value || null;
+        try {
+          await apiCall("/materiels/ajouter-plusieurs/", {
+            method: "POST",
+            body: JSON.stringify({ utilisateur_id, departement_id, materiels }),
+          });
+          closeModal("ajoutGroupeModal");
+          alert(`${materiels.length} matériel(s) ajouté(s) avec succès !`);
+          if (document.getElementById("page-inventaire").classList.contains("active")) {
+            loadInventaire();
+          }
+        } catch (e) { alert("Erreur : " + (e.message || JSON.stringify(e))); }
+      }
+
+      async function loadStockDisponible() {
+        allStockDisponible = await apiCall("/materiels/stock-disponible/");
+        renderStockDisponibleTable(allStockDisponible);
+      }
+
+      function filterStockDisponible() {
+        const q = document.getElementById("stockSearch").value.trim().toLowerCase();
+        if (!q) return renderStockDisponibleTable(allStockDisponible);
+        const filtered = allStockDisponible.filter(m =>
+          [m.code_interne, m.type_poste, m.marque, m.nom_materiel]
+            .some(v => (v || "").toLowerCase().includes(q))
+        );
+        renderStockDisponibleTable(filtered);
+      }
+
+      function renderStockDisponibleTable(items) {
+        if (!items.length) {
+          document.getElementById("stockDisponibleTable").innerHTML = '<div class="empty-state"><p>Aucun matériel disponible en stock.</p></div>';
+          return;
+        }
+        document.getElementById("stockDisponibleTable").innerHTML = `
+        <table>
+          <thead><tr>
+            <th>Code Interne</th><th>Type de Poste</th><th>Marque</th><th>Configuration</th>
+            <th>Origine</th><th>Secteur</th><th>Actions</th>
+          </tr></thead>
+          <tbody>
+            ${items.map(m => `
+              <tr>
+                <td><strong>${m.code_interne}</strong></td>
+                <td>${m.type_poste_display || m.type_poste}</td>
+                <td>${m.marque || "—"}</td>
+                <td>${m.configuration || "—"}</td>
+                <td>${m.origine_display || "—"}</td>
+                <td>${m.secteur || "—"}</td>
+                <td>
+                  <button class="btn btn-sm" style="background:#7c3aed;color:#fff;" title="Attribuer" onclick='ouvrirTransfertModal(${JSON.stringify(m).replace(/'/g, "&#39;")})'><i class="bi bi-person-plus"></i>&nbsp;Attribuer</button>
+                </td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+        initDataTable("stockDisponibleTable", { columnDefs: [{ orderable: false, targets: -1 }], dom: "lrtip" });
+      }
+
+      async function loadMaintenance() {
+        const enCoursOnly = document.getElementById("maintenanceEnCoursOnly").checked;
+        const query = enCoursOnly ? "?en_cours=1" : "";
+        allMaintenance = await apiCall(`/materiels/historique-pannes/${query}`);
+        renderMaintenanceTable(allMaintenance);
+      }
+
+      function filterMaintenance() {
+        const q = document.getElementById("maintenanceSearch").value.trim().toLowerCase();
+        if (!q) return renderMaintenanceTable(allMaintenance);
+        const filtered = allMaintenance.filter(p =>
+          [p.code_interne_snapshot, p.type_poste_snapshot, p.marque_snapshot, p.utilisateur_snapshot, p.departement_snapshot]
+            .some(v => (v || "").toLowerCase().includes(q))
+        );
+        renderMaintenanceTable(filtered);
+      }
+
+      function badgeMaintenanceStatut(p) {
+        return p.en_cours
+          ? '<span class="badge" style="background:#fee2e2;color:#dc2626;">● En maintenance</span>'
+          : '<span class="badge" style="background:#dcfce7;color:#16a34a;">● Réparé</span>';
+      }
+
+      function renderMaintenanceTable(items) {
+        if (!items.length) {
+          document.getElementById("maintenanceTable").innerHTML = '<div class="empty-state"><p>Aucun élément en maintenance enregistré.</p></div>';
+          return;
+        }
+        document.getElementById("maintenanceTable").innerHTML = `
+        <table>
+          <thead><tr>
+            <th>Code Interne</th><th>Type de Poste</th><th>Marque</th><th>Utilisateur</th><th>Département</th>
+            <th>Début de maintenance</th><th>Date de réparation</th><th>Statut</th>
+            <th>Signalé par</th><th>Réparé par</th><th>Actions</th>
+          </tr></thead>
+          <tbody>
+            ${items.map(p => `
+              <tr>
+                <td><strong>${p.code_interne_snapshot || "—"}</strong></td>
+                <td>${p.type_poste_snapshot || "—"}</td>
+                <td>${p.marque_snapshot || "—"}</td>
+                <td>${p.utilisateur_snapshot || '<span style="color:var(--muted);">Non attribué</span>'}</td>
+                <td>${p.departement_snapshot || "—"}</td>
+                <td>${p.date_panne ? new Date(p.date_panne).toLocaleString("fr-FR") : "—"}</td>
+                <td>${p.date_reparation ? new Date(p.date_reparation).toLocaleString("fr-FR") : "—"}</td>
+                <td>${badgeMaintenanceStatut(p)}</td>
+                <td>${p.signale_par_nom || "—"}</td>
+                <td>${p.repare_par_nom || "—"}</td>
+                <td>
+                  ${p.en_cours
+                    ? `<button class="btn btn-sm" style="background:#16a34a;color:#fff;" title="Marquer réparé" onclick="marquerRepare(${p.materiel_id})"><i class="bi bi-check-circle"></i>&nbsp;Marquer réparé</button>`
+                    : '<span style="color:var(--muted);">—</span>'}
+                </td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+        initDataTable("maintenanceTable", { columnDefs: [{ orderable: false, targets: -1 }], dom: "lrtip" });
+      }
+
+      async function marquerRepare(materielId) {
+        const materiel = allMaintenance.find(p => p.materiel_id === materielId);
+        document.getElementById("reparMaterielId").value = materielId;
+        document.getElementById("reparMaterielInfo").textContent = materiel
+          ? `${materiel.code_interne_snapshot} — ${materiel.type_poste_snapshot}${materiel.marque_snapshot ? " (" + materiel.marque_snapshot + ")" : ""}`
+          : "";
+        await loadResponsableGroupesForSelect("reparResponsableGroupe");
+        document.getElementById("reparResponsableGroupe").value = "";
+        await buildUtilisateurOptionsForGroupeGeneric("reparUtilisateur", null, null);
+        openModal("reparationModal");
+      }
+
+      async function onReparResponsableGroupeChange() {
+        const groupeId = document.getElementById("reparResponsableGroupe").value;
+        await buildUtilisateurOptionsForGroupeGeneric("reparUtilisateur", groupeId, null);
+      }
+
+      async function confirmerReparation() {
+        const materielId = document.getElementById("reparMaterielId").value;
+        const utilisateurId = document.getElementById("reparUtilisateur").value;
+        try {
+          const body = utilisateurId ? { utilisateur_id: utilisateurId } : {};
+          await apiCall(`/materiels/${materielId}/marquer-repare/`, { method: "POST", body: JSON.stringify(body) });
+          closeModal("reparationModal");
+          await loadMaintenance();
+          alert(utilisateurId ? "Matériel réparé et réattribué avec succès !" : "Matériel réparé et remis en Stock disponible !");
+        } catch (e) { alert("Erreur : " + (e.message || JSON.stringify(e))); }
+      }
+
+      function voirDetailMateriel(m) {
+        const histo = (m.historique_attribution || []);
+        document.getElementById("materielDetailBody").innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+            <h4 style="margin:0;">${m.code_interne} — ${m.type_poste_display || TYPE_POSTE_LABELS[m.type_poste]}</h4>
+            ${badgeEtat(m.etat)}
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem 1.5rem;background:#f8fafc;border-radius:10px;padding:1rem;margin-bottom:1.25rem;font-size:0.85rem;">
+            <div><strong>Service/Département:</strong> ${m.departement ? m.departement.nom : "—"}</div>
+            <div><strong>Marque:</strong> ${m.marque || "—"}</div>
+            <div><strong>Origine:</strong> ${m.origine_display || "—"}</div>
+            <div><strong>Configuration:</strong> ${m.configuration || "—"}</div>
+            <div><strong>Utilisateur:</strong> ${m.utilisateur ? m.utilisateur.nom_complet : "Non attribué"}</div>
+            <div><strong>OS:</strong> ${m.os_display || OS_LABELS[m.os] || "—"}</div>
+            <div><strong>Fournisseur:</strong> ${m.fournisseur || "—"}</div>
+            <div><strong>Nom Matériel:</strong> ${m.nom_materiel || "—"}</div>
+            <div><strong>Date d'achat:</strong> ${m.date_achat ? new Date(m.date_achat).toLocaleDateString("fr-FR") : "—"}</div>
+            <div><strong>Contrat:</strong> ${m.contrat || "—"}</div>
+            <div><strong>Garantie:</strong> ${m.garantie || "—"}</div>
+            <div><strong>N° Tél:</strong> ${m.n_tel || "—"}</div>
+            <div><strong>N° Orange:</strong> ${m.n_orange || "—"}</div>
+            <div><strong>GSM:</strong> ${m.gsm || "—"}</div>
+            <div><strong>Téléphone Fixe:</strong> ${m.telephone_fixe || "—"}</div>
+            <div><strong>Puce présente:</strong> ${m.puce_presente ? '<span style="color:#16a34a;">Oui</span>' : '<span style="color:var(--danger);">Non</span>'}</div>
+            <div><strong>Modem fonctionnel:</strong> ${m.modem_fonctionnel ? '<span style="color:#16a34a;">Oui</span>' : '<span style="color:var(--danger);">Non</span>'}</div>
+            <div><strong>PC fonctionnel:</strong> ${m.pc_fonctionnel ? '<span style="color:#16a34a;">Oui</span>' : '<span style="color:var(--danger);">Non</span>'}</div>
+            <div><strong>N° / Identifiant:</strong> ${m.numero_identifiant || "—"}</div>
+            <div><strong>Secteur:</strong> ${m.secteur || "—"}</div>
+            <div><strong>Date de transfert:</strong> ${m.date_transfert ? new Date(m.date_transfert).toLocaleString("fr-FR") : "—"}</div>
+            <div style="grid-column:1 / -1;"><strong>Logiciels:</strong> ${m.logiciels || "—"}</div>
+          </div>
+          <h5 style="margin-bottom:0.6rem;"><i class="bi bi-clock-history"></i>&nbsp;Historique d'attribution</h5>
+          ${histo.length ? histo.map(h => `
+            <div style="padding:0.6rem 0.9rem;background:#f8fafc;border-radius:8px;margin-bottom:0.5rem;font-size:0.82rem;">
+              <strong>${h.utilisateur_nom}</strong>
+              — du ${new Date(h.date_debut).toLocaleDateString("fr-FR")}
+              ${h.date_fin ? `au ${new Date(h.date_fin).toLocaleDateString("fr-FR")}` : '<span style="color:#16a34a;font-weight:600;">actuellement</span>'}
+              ${h.commentaire ? `<br><span style="color:var(--muted);">${h.commentaire}</span>` : ""}
+            </div>`).join("") : '<p style="color:var(--muted);font-size:0.85rem;">Aucun historique disponible.</p>'}
+        `;
+        openModal("materielDetailModal");
+      }
+
+      async function ouvrirTransfertModal(m) {
+        document.getElementById("transfMatId").value = m.id;
+        document.getElementById("transfMatInfo").textContent =
+          `${m.code_interne} (${m.type_poste_display || TYPE_POSTE_LABELS[m.type_poste]}) — actuellement : ${m.utilisateur ? m.utilisateur.nom_complet : "Non attribué"}`;
+        document.getElementById("transfCommentaire").value = "";
+        await loadResponsableGroupesForSelect("transfResponsableGroupe");
+        if (m.utilisateur) {
+          const fullUser = await apiCall(`/users/${m.utilisateur.id}/`);
+          const groupeId = fullUser.responsable || fullUser.id;
+          document.getElementById("transfResponsableGroupe").value = groupeId;
+          await buildUtilisateurOptionsForGroupeGeneric("transfUtilisateur", groupeId, m.utilisateur.id);
+        } else {
+          document.getElementById("transfResponsableGroupe").value = "";
+          await buildUtilisateurOptionsForGroupeGeneric("transfUtilisateur", null, null);
+        }
+        openModal("transfererModal");
+      }
+
+      async function onTransfResponsableGroupeChange() {
+        const groupeId = document.getElementById("transfResponsableGroupe").value;
+        await buildUtilisateurOptionsForGroupeGeneric("transfUtilisateur", groupeId, null);
+      }
+
+      async function confirmerTransfert() {
+        const id = document.getElementById("transfMatId").value;
+        const utilisateur_id = document.getElementById("transfUtilisateur").value;
+        const commentaire = document.getElementById("transfCommentaire").value.trim();
+        try {
+          await apiCall(`/materiels/${id}/transferer/`, {
+            method: "POST",
+            body: JSON.stringify({ utilisateur_id: utilisateur_id || null, commentaire }),
+          });
+          closeModal("transfererModal");
+          refreshInventaireTable(invPage);
+          alert("Matériel transféré avec succès !");
+        } catch (e) { alert("Erreur : " + (e.message || JSON.stringify(e))); }
+      }
+
+      async function exportInventaireExcel() {
+        const token = localStorage.getItem("access_token");
+        const query = buildInventaireQuery(1);
+        const res = await fetch(`${API}/materiels/export/?${query}`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!res.ok) { alert("Erreur lors de l'export Excel."); return; }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "inventaire_it.xlsx";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      }
+
+      let historiqueData = [];
+      async function loadHistorique() {
+        const data = await apiCall("/tickets/historique/");
+        historiqueData = data.results || [];
+        renderHistorique(historiqueData);
+      }
+      function filterHistorique() {
+        const search = document.getElementById("histSearch").value.toLowerCase();
+        renderHistorique(historiqueData.filter(t =>
+          !search || t.titre.toLowerCase().includes(search) || (t.createur_nom||"").toLowerCase().includes(search)
+        ));
+      }
+      function renderHistorique(tickets) {
+        if (!tickets.length) { document.getElementById("historiqueTable").innerHTML = '<div class="empty-state"><p>Aucun ticket fermé.</p></div>'; return; }
+        document.getElementById("historiqueTable").innerHTML = `
+          <table>
+            <thead><tr><th>#</th><th>Titre</th><th>Créateur</th><th>Technicien</th><th>Priorité</th><th>Date création</th><th>Date fermeture</th></tr></thead>
+            <tbody>
+              ${tickets.map(t => `
+                <tr>
+                  <td><strong style="color:var(--primary);">#${t.id}</strong></td>
+                  <td>${t.titre}</td>
+                  <td>${t.createur_nom||"—"}</td>
+                  <td>${t.technicien_nom||'<span style="color:var(--muted);">—</span>'}</td>
+                  <td>${badgePriorite(t.priorite)}</td>
+                  <td style="color:var(--muted);">${new Date(t.created_at).toLocaleDateString("fr-FR")}</td>
+                  <td style="color:var(--muted);">${t.ferme_le?new Date(t.ferme_le).toLocaleDateString("fr-FR"):"—"}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>`;
+        initDataTable("historiqueTable", { dom: "lrtip" });
+      }
+      async function exportExcel() {
+        const token = localStorage.getItem("access_token");
+        const res = await fetch(`${API}/tickets/historique/export/`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!res.ok) { alert("Erreur lors de l'export Excel."); return; }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `historique_tickets_${new Date().toLocaleDateString("fr-FR").replace(/\//g,"-")}.xlsx`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      }
+
+      async function loadParametres() {
+        const u = await apiCall("/users/me/");
+        document.getElementById("paramPrenom").value = u.first_name || "";
+        document.getElementById("paramNom").value = u.last_name || "";
+        document.getElementById("paramEmail").value = u.email || "";
+        document.getElementById("paramTelephone").value = u.telephone || "";
+        document.getElementById("paramDepartement").value = u.departement ? u.departement.nom : "";
+        document.getElementById("infoUsername").textContent = u.username;
+        const roles = {
+          admin: "Administrateur",
+          technicien: "Technicien IT",
+          employe: "Employé",
+        };
+        document.getElementById("infoRole").textContent =
+          roles[u.role] || u.role;
+        document.getElementById("infoDate").textContent = new Date(
+          u.created_at,
+        ).toLocaleDateString("fr-FR");
+        const init = (
+          (u.first_name || "")[0] || (u.username || "A")[0]
+        ).toUpperCase();
+        document.getElementById("paramAvatarBig").textContent = init;
+        document.getElementById("paramHeroName").textContent =
+          `${u.first_name} ${u.last_name}`.trim() || u.username;
+        document.getElementById("paramHeroRole").textContent =
+          roles[u.role] || u.role;
+      }
+
+      async function saveProfile() {
+        const suc = document.getElementById("profilSuccess"),
+          err = document.getElementById("profilError");
+        suc.style.display = "none";
+        err.style.display = "none";
+        const data = {
+          first_name: document.getElementById("paramPrenom").value.trim(),
+          last_name: document.getElementById("paramNom").value.trim(),
+          email: document.getElementById("paramEmail").value.trim(),
+          telephone: document.getElementById("paramTelephone").value.trim(),
+        };
+        try {
+          const updated = await apiCall("/users/update_profile/", {
+            method: "PATCH",
+            body: JSON.stringify(data),
+          });
+          const u = JSON.parse(localStorage.getItem("user") || "{}");
+          localStorage.setItem("user", JSON.stringify({ ...u, ...updated }));
+          suc.style.display = "block";
+          setTimeout(() => (suc.style.display = "none"), 3000);
+        } catch (e) {
+          err.textContent = "Erreur : " + e.message;
+          err.style.display = "block";
+        }
+      }
+
+      async function changePassword() {
+        const suc = document.getElementById("passSuccess"),
+          err = document.getElementById("passError");
+        suc.style.display = "none";
+        err.style.display = "none";
+        const oldPass = document.getElementById("oldPassword").value;
+        const newPass = document.getElementById("newPassword").value;
+        const confirmPass = document.getElementById("confirmPassword").value;
+        if (!oldPass || !newPass || !confirmPass) {
+          err.textContent = "Remplissez tous les champs.";
+          err.style.display = "block";
+          return;
+        }
+        if (newPass !== confirmPass) {
+          err.textContent = "Les mots de passe ne correspondent pas.";
+          err.style.display = "block";
+          return;
+        }
+        if (newPass.length < 8) {
+          err.textContent = "Minimum 8 caractères.";
+          err.style.display = "block";
+          return;
+        }
+        try {
+          const u = JSON.parse(localStorage.getItem("user") || "{}");
+          const check = await fetch("http://127.0.0.1:8000/api/auth/login/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: u.username, password: oldPass }),
+          });
+          if (!check.ok) {
+            err.textContent = "Ancien mot de passe incorrect.";
+            err.style.display = "block";
+            return;
+          }
+          await apiCall("/users/change_password/", {
+            method: "POST",
+            body: JSON.stringify({
+              old_password: oldPass,
+              new_password: newPass,
+            }),
+          });
+          suc.style.display = "block";
+          document.getElementById("oldPassword").value = "";
+          document.getElementById("newPassword").value = "";
+          document.getElementById("confirmPassword").value = "";
+          setTimeout(() => (suc.style.display = "none"), 3000);
+        } catch (e) {
+          err.textContent = "Erreur lors du changement.";
+          err.style.display = "block";
+        }
+      }
+
+      loadDashboard();
+    </script>
+  </body>
+</html>

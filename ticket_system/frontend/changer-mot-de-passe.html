@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Changer votre mot de passe — NovoDesk</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  :root{--primary:#4f46e5;--danger:#ef4444;--success:#16a34a;--border:#e5e7eb;--muted:#6b7280;}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif;}
+  body{background:#f8fafc;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem;}
+  .card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:2.5rem;max-width:440px;width:100%;box-shadow:0 4px 24px rgba(0,0,0,0.06);}
+  .icon-top{width:56px;height:56px;border-radius:14px;background:#ede9fe;color:#7c3aed;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin-bottom:1.2rem;}
+  h1{font-size:1.3rem;margin-bottom:0.5rem;color:#111827;}
+  p.sub{color:var(--muted);font-size:0.9rem;margin-bottom:1.5rem;line-height:1.5;}
+  label{display:block;font-size:0.85rem;font-weight:600;margin-bottom:0.4rem;}
+  input{width:100%;padding:0.7rem;border:1.5px solid var(--border);border-radius:8px;font-size:0.95rem;margin-bottom:1.2rem;}
+  input:focus{outline:none;border-color:var(--primary);}
+  .btn{width:100%;background:var(--primary);color:#fff;border:none;padding:0.75rem;border-radius:8px;font-weight:600;cursor:pointer;font-size:0.95rem;}
+  .btn:disabled{opacity:0.6;cursor:not-allowed;}
+  .msg{padding:0.7rem 1rem;border-radius:8px;font-size:0.85rem;margin-bottom:1rem;display:none;}
+  .msg-success{background:#f0fdf4;color:var(--success);border:1px solid #bbf7d0;}
+  .msg-error{background:#fef2f2;color:var(--danger);border:1px solid #fecaca;}
+  .logout-link{display:block;text-align:center;margin-top:1.2rem;font-size:0.85rem;color:var(--muted);text-decoration:none;}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon-top"><i class="bi bi-shield-lock-fill"></i></div>
+    <h1>Choisissez votre mot de passe</h1>
+    <p class="sub">Pour la sécurité de votre compte, vous devez définir un nouveau mot de passe personnel avant de continuer. Le mot de passe temporaire reçu par email ne peut plus être utilisé après cette étape.</p>
+    <div class="msg msg-success" id="msgSuccess"></div>
+    <div class="msg msg-error" id="msgError"></div>
+    <form id="changeForm">
+      <label for="newPassword">Nouveau mot de passe</label>
+      <input type="password" id="newPassword" placeholder="8 caractères minimum" required minlength="8">
+      <label for="confirmPassword">Confirmer le mot de passe</label>
+      <input type="password" id="confirmPassword" placeholder="••••••••" required minlength="8">
+      <button type="submit" class="btn" id="submitBtn">Valider et continuer</button>
+    </form>
+    <a href="#" class="logout-link" onclick="logout()">Se déconnecter</a>
+  </div>
+
+<script>
+  const API = "http://127.0.0.1:8000/api";
+  const token = localStorage.getItem("access_token");
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+  if (!token) window.location.href = "login.html";
+
+  if (token && user && user.doit_changer_mot_de_passe === false) {
+    redirectToDashboard();
+  }
+
+  function redirectToDashboard() {
+    if (user.role === "admin") window.location.href = "admin-dashboard.html";
+    else if (user.role === "technicien") window.location.href = "tech-dashboard.html";
+    else window.location.href = "employe-dashboard.html";
+  }
+
+  function logout() {
+    localStorage.clear();
+    window.location.href = "login.html";
+  }
+
+  const form = document.getElementById("changeForm");
+  const suc = document.getElementById("msgSuccess");
+  const err = document.getElementById("msgError");
+  const btn = document.getElementById("submitBtn");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    suc.style.display = "none"; err.style.display = "none";
+    const newPassword = document.getElementById("newPassword").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+    if (newPassword !== confirmPassword) {
+      err.textContent = "Les mots de passe ne correspondent pas.";
+      err.style.display = "block";
+      return;
+    }
+    btn.disabled = true; btn.textContent = "Enregistrement...";
+    try {
+      const res = await fetch(`${API}/users/force_change_password/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ new_password: newPassword }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Erreur.");
+      user.doit_changer_mot_de_passe = false;
+      localStorage.setItem("user", JSON.stringify(user));
+      suc.textContent = "Mot de passe défini avec succès ! Redirection...";
+      suc.style.display = "block";
+      setTimeout(redirectToDashboard, 1200);
+    } catch (e) {
+      err.textContent = e.message;
+      err.style.display = "block";
+      btn.disabled = false; btn.textContent = "Valider et continuer";
+    }
+  });
+</script>
+</body>
+</html>

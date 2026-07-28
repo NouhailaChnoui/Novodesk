@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexion — NovoDesk</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --danger: #ef4444;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --bg: #f0f4ff;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: radial-gradient(circle at 20% 30%, #dbeafe 0%, transparent 60%),
+                      radial-gradient(circle at 80% 80%, #ede9fe 0%, transparent 60%);
+  }
+
+  .container {
+    width: 100%;
+    max-width: 420px;
+    padding: 1rem;
+  }
+
+  .logo {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .logo-icon {
+    width: 64px; height: 64px;
+    background: var(--primary);
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    box-shadow: 0 8px 24px rgba(37,99,235,0.3);
+  }
+
+  .logo-icon svg { width: 32px; height: 32px; fill: white; }
+
+  .logo h1 { font-size: 1.75rem; font-weight: 700; color: var(--text); }
+  .logo p { color: var(--muted); font-size: 0.9rem; margin-top: 0.25rem; }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 2rem;
+    box-shadow: 0 4px 32px rgba(15,23,42,0.08);
+    border: 1px solid var(--border);
+  }
+
+  .card h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+  }
+
+  .form-group { margin-bottom: 1.25rem; }
+
+  label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+
+  input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    color: var(--text);
+    background: var(--bg);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  input:focus { border-color: var(--primary); background: white; }
+
+  .btn {
+    width: 100%;
+    padding: 0.875rem;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 0.5rem;
+  }
+
+  .btn:hover { background: var(--primary-dark); }
+  .btn:active { transform: scale(0.99); }
+  .btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+
+  .error-msg {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: var(--danger);
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+    display: none;
+  }
+
+  .footer-link {
+    text-align: center;
+    margin-top: 1.25rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .footer-link a { color: var(--primary); text-decoration: none; font-weight: 500; }
+  .footer-link a:hover { text-decoration: underline; }
+
+  .spinner {
+    display: inline-block;
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+    </div>
+    <h1>NovoDesk</h1>
+    <p>Système de Gestion des Tickets</p>
+  </div>
+
+  <div class="card">
+    <h2>Se connecter</h2>
+    <div class="error-msg" id="errorMsg"></div>
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="username">Nom d'utilisateur</label>
+        <input type="text" id="username" name="username" placeholder="ex: admin" required autofocus>
+      </div>
+      <div class="form-group">
+        <label for="password">Mot de passe</label>
+        <input type="password" id="password" name="password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn" id="submitBtn">Connexion</button>
+    </form>
+    <div class="footer-link">
+      Les comptes sont créés par l'Administrateur. Contactez-le si vous n'avez pas encore d'identifiants,
+      ou en cas de mot de passe oublié.
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = 'http://localhost:8000/api';
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    const err = document.getElementById('errorMsg');
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Connexion...';
+    err.style.display = 'none';
+
+    try {
+      const res = await fetch(`${API}/auth/login/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Identifiants incorrects.');
+      localStorage.setItem('access_token', data.access);
+      localStorage.setItem('refresh_token', data.refresh);
+      localStorage.setItem('user', JSON.stringify(data.user));
+
+      if (data.user.doit_changer_mot_de_passe) {
+        window.location.href = 'changer-mot-de-passe.html';
+        return;
+      }
+      const role = data.user.role;
+      if (role === 'admin') window.location.href = 'admin-dashboard.html';
+      else if (role === 'technicien') window.location.href = 'tech-dashboard.html';
+      else window.location.href = 'employe-dashboard.html';
+    } catch (error) {
+      err.textContent = error.message || 'Erreur de connexion.';
+      err.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Connexion';
+    }
+  });
+
+  if (localStorage.getItem('access_token')) {
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    if (user.doit_changer_mot_de_passe) {
+      window.location.href = 'changer-mot-de-passe.html';
+    } else if (user.role === 'admin') window.location.href = 'admin-dashboard.html';
+    else if (user.role === 'technicien') window.location.href = 'tech-dashboard.html';
+    else window.location.href = 'employe-dashboard.html';
+  }
+</script>
+</body>
+</html>
