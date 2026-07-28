@@ -360,10 +360,6 @@ class SystemeExploitationSerializer(serializers.ModelSerializer):
 
 
 class MaterielActifSerializer(serializers.ModelSerializer):
-    """Version COMPLÈTE d'un matériel (tous les champs), utilisée à la fois
-    pour la checklist de départ (démission/retrait) et pour l'affichage
-    détaillé dans la vue "Inventaire par utilisateur" (ligne extensible
-    affichant chaque matériel avec toutes ses informations)."""
     etat_display = serializers.CharField(source="get_etat_display", read_only=True)
     origine_display = serializers.SerializerMethodField()
 

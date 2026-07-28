@@ -695,7 +695,6 @@
         font-weight: 600;
       }
 
-      /* ─── RESPONSIVE : hamburger (masqué sur desktop) ─────────────── */
       .hamburger-btn {
         display: none;
         background: none;
@@ -714,13 +713,11 @@
       }
       .sidebar-overlay.open { display: block; }
 
-      /* ─── TABLETTE (≤ 1024px) ─────────────────────────────────────── */
       @media (max-width: 1024px) {
         .stats-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
         .content { padding: 1.5rem; }
       }
 
-      /* ─── MOBILE / TABLETTE PORTRAIT (≤ 968px) : sidebar off-canvas ── */
       @media (max-width: 968px) {
         .hamburger-btn { display: inline-block; }
         .sidebar {
@@ -736,7 +733,6 @@
         }
       }
 
-      /* ─── MOBILE (≤ 640px) ─────────────────────────────────────────── */
       @media (max-width: 640px) {
         .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
         .stat-card { padding: 0.9rem; }
@@ -1691,7 +1687,6 @@
       </div>
     </div>
 
-    <!-- MODAL REPARATION / REATTRIBUTION -->
     <div class="modal-overlay" id="reparationModal">
       <div class="modal" style="max-width:460px;">
         <div class="modal-header">
@@ -1720,7 +1715,6 @@
       </div>
     </div>
 
-    <!-- MODAL : AJOUTER PLUSIEURS MATERIELS POUR UN UTILISATEUR -->
     <div class="modal-overlay" id="ajoutGroupeModal">
       <div class="modal" style="max-width:920px;">
         <div class="modal-header">
@@ -2967,7 +2961,6 @@
       let allMaintenance = [];
 
       let allStockDisponible = [];
-      // ─── AJOUTER PLUSIEURS MATERIELS (formulaire groupé) ─────────────
       let grpLigneCompteur = 0;
 
       async function ouvrirAjoutGroupeModal() {

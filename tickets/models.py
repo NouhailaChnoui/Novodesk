@@ -287,11 +287,6 @@ class Materiel(models.Model):
     nom_materiel = models.CharField(max_length=100, blank=True, null=True, verbose_name="Nom Matériel")
     date_achat = models.DateField(blank=True, null=True, verbose_name="Date d'achat")
     contrat = models.CharField(max_length=150, blank=True, null=True, verbose_name="Contrat")
-    # NOTE : ces champs accessoires (téléphonie/réseau) restent affichés comme
-    # colonnes sur CHAQUE matériel (PC, téléphone...), tout en pouvant AUSSI
-    # être suivis comme des matériels indépendants à part entière (GSM, Carte
-    # SIM, Modem... restent des valeurs valides de "Type de Poste") si on
-    # souhaite les tracer individuellement.
     n_tel = models.CharField(max_length=30, blank=True, null=True, verbose_name="N° Téléphone")
     n_orange = models.CharField(max_length=30, blank=True, null=True, verbose_name="N° Orange")
     gsm = models.CharField(max_length=30, blank=True, null=True, verbose_name="GSM")
@@ -401,12 +396,6 @@ class MaterielRetourDepart(models.Model):
     nom_materiel_snapshot = models.CharField(max_length=100, blank=True, null=True)
     type_poste_snapshot = models.CharField(max_length=100, blank=True, null=True)
     retourne = models.BooleanField(default=False)
-
-    # Un même matériel peut porter plusieurs "accessoires" (N° Tél, N° Orange,
-    # GSM, Téléphone Fixe) qui doivent pouvoir être cochés retournés/non
-    # retournés INDÉPENDAMMENT du matériel principal (ex : la puce/le numéro
-    # est rendue mais pas le PC, ou l'inverse). Si champ_accessoire est vide,
-    # cette ligne concerne le matériel lui-même.
     champ_accessoire = models.CharField(
         max_length=20, choices=ACCESSOIRE_CHOICES, blank=True, null=True,
         verbose_name="Accessoire concerné",
@@ -422,12 +411,6 @@ class MaterielRetourDepart(models.Model):
         libelle = self.get_champ_accessoire_display() if self.champ_accessoire else self.code_interne_snapshot
         return f"{libelle} — {'retourné' if self.retourne else 'non retourné'}"
 class HistoriqueMaintenance(models.Model):
-    """
-    Historique de maintenance du matériel informatique. Une entrée est créée
-    automatiquement chaque fois qu'un matériel passe à l'état "Hors service"
-    ou "En réparation", et clôturée (date_fin renseignée) lorsqu'il redevient
-    fonctionnel (action "Réparé").
-    """
     materiel = models.ForeignKey(
         Materiel, on_delete=models.CASCADE, related_name="historique_pannes"
     )

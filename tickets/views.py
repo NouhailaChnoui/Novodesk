@@ -193,14 +193,12 @@ class UserViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=["get"], url_path="materiels-actifs")
     def materiels_actifs(self, request, pk=None):
-        """Liste du matériel actuellement attribué à cet utilisateur (pour la checklist de départ)."""
         user = self.get_object()
         materiels = Materiel.objects.filter(utilisateur=user)
         return Response(MaterielActifSerializer(materiels, many=True).data)
 
     @action(detail=True, methods=["get"])
     def equipe(self, request, pk=None):
-        """Liste des utilisateurs rattachés à ce responsable (son équipe)."""
         responsable = self.get_object()
         membres = User.objects.filter(responsable=responsable).select_related("departement")
         return Response(UserSerializer(membres, many=True).data)
@@ -232,14 +230,6 @@ class UserViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["get"], url_path="avec-materiels")
     def avec_materiels(self, request):
-        """
-        Liste des utilisateurs avec le nombre de matériels qui leur sont
-        actuellement attribués — utilisée pour la vue "Inventaire" groupée
-        (une seule ligne par utilisateur, plutôt qu'une ligne par matériel).
-        Les mêmes filtres que l'inventaire "à plat" sont supportés : seuls
-        les utilisateurs possédant au moins un matériel correspondant aux
-        critères choisis sont affichés.
-        """
         departement = request.query_params.get("departement")
         type_poste = request.query_params.get("type_poste")
         os_param = request.query_params.get("os")
@@ -870,11 +860,6 @@ class MaterielViewSet(viewsets.ModelViewSet):
 
     @staticmethod
     def _transferer_historique(materiel, nouvel_utilisateur, effectue_par, commentaire=""):
-        """
-        Clôture l'affectation en cours (le cas échéant), ouvre une nouvelle
-        entrée d'historique d'attribution si un nouvel utilisateur est
-        fourni, et met à jour la date de dernier transfert du matériel.
-        """
         HistoriqueMateriel.objects.filter(materiel=materiel, date_fin__isnull=True).update(
             date_fin=timezone.now()
         )
@@ -907,10 +892,6 @@ class MaterielViewSet(viewsets.ModelViewSet):
         ancien_utilisateur_id = ancien.utilisateur_id
         ancien_etat = ancien.etat
         materiel = serializer.save()
-
-        # Un matériel envoyé en maintenance (Hors service / En réparation)
-        # est automatiquement retiré de son utilisateur : il ne peut plus
-        # être considéré comme en sa possession tant qu'il n'est pas réparé.
         if materiel.etat in self.MAINTENANCE_ETATS and materiel.utilisateur_id is not None:
             materiel.utilisateur = None
             materiel.save(update_fields=["utilisateur"])
@@ -923,11 +904,6 @@ class MaterielViewSet(viewsets.ModelViewSet):
 
     @staticmethod
     def _gerer_maintenance(materiel, nouvel_etat, utilisateur, ancien_etat=None):
-        """
-        Ouvre automatiquement une entrée d'historique de maintenance lorsqu'un
-        matériel passe à l'état "Hors service" ou "En réparation", et la
-        clôture (date de réparation) lorsqu'il en ressort (action "Réparé").
-        """
         etait_en_maintenance = ancien_etat in MaterielViewSet.MAINTENANCE_ETATS
         est_en_maintenance = nouvel_etat in MaterielViewSet.MAINTENANCE_ETATS
 
@@ -970,13 +946,6 @@ class MaterielViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["post"], url_path="ajouter-plusieurs")
     def ajouter_plusieurs(self, request):
-        """
-        Ajoute plusieurs matériels en une seule requête, tous attribués au
-        même utilisateur (ex : PC + écran + clavier + souris + téléphone
-        pour un même employé). Chaque matériel doit avoir au minimum un
-        code_interne (unique) et un type_poste ; les autres champs sont
-        optionnels et communs ou spécifiques à chaque ligne.
-        """
         utilisateur_id = request.data.get("utilisateur_id")
         departement_id = request.data.get("departement_id")
         materiels_payload = request.data.get("materiels", [])
@@ -1051,7 +1020,6 @@ class MaterielViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["get"], url_path="historique-pannes")
     def historique_pannes(self, request):
-        """Historique de maintenance (liste). ?en_cours=1 = uniquement le matériel actuellement en maintenance."""
         qs = HistoriqueMaintenance.objects.select_related("materiel", "signale_par", "repare_par")
         if request.query_params.get("en_cours") in ("1", "true", "True"):
             qs = qs.filter(date_reparation__isnull=True)
@@ -1059,20 +1027,11 @@ class MaterielViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["get"], url_path="stock-disponible")
     def stock_disponible(self, request):
-        """
-        Matériels disponibles pour une nouvelle attribution : état Disponible,
-        non attribués, ni Hors service, ni En réparation.
-        """
         qs = self.get_queryset().filter(etat="disponible", utilisateur__isnull=True)
         return Response(MaterielSerializer(qs, many=True).data)
 
     @action(detail=True, methods=["post"], url_path="marquer-repare")
     def marquer_repare(self, request, pk=None):
-        """
-        Marque ce matériel comme réparé. Un utilisateur peut optionnellement
-        être choisi pour lui réattribuer immédiatement le matériel ; sinon il
-        redevient simplement Disponible (visible dans le Stock disponible).
-        """
         materiel = self.get_object()
         if materiel.etat not in self.MAINTENANCE_ETATS:
             return Response({"error": "Ce matériel n'est pas actuellement en maintenance."}, status=400)
